@@ -196,6 +196,9 @@ def run(root, out_path, min_cell=20):
     report, config = study(table, load_demo(root, base))
     import lightgbm
     import sklearn
+    smallest = min(w["cases"] for m in report["train_in_sample"].values() for w in m["by_week"])
+    if smallest < min_cell:
+        raise ValueError(f"a weekly cell has fewer than {min_cell} cases")
     report["versions"] = {"lightgbm": lightgbm.__version__, "sklearn": sklearn.__version__,
                           "polars": pl.__version__, "numpy": np.__version__}
     with open(out_path, "w") as f:

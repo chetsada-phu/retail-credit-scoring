@@ -4,7 +4,9 @@ import numpy as np
 import polars as pl
 from sklearn.linear_model import LogisticRegression
 
-from rcs.screens import as_array, prune_correlated
+from rcs.features import LAST_TRAIN_WEEK
+from rcs.metrics import scores
+from rcs.screens import as_array, pool, prune_correlated
 from rcs.woe import apply_bins, fit_bins
 
 SEED = 2026
@@ -107,3 +109,20 @@ def train_lgbm(frame, features, levels, params, rounds):
 
 def predict_lgbm(booster, frame, features, levels):
     return booster.predict(matrix(frame, features, levels))
+
+
+def refit_frozen(table, config):
+    """Rebuild both frozen models from train and check they match what Phase 2a saw."""
+    lgbm = config["lgbm"]
+    levels = {**config["levels"], **lgbm["levels"]}
+    table = pool(table.select("case_id", "WEEK_NUM", "target",
+                              *dict.fromkeys(config["scorecard"]["features"] + lgbm["features"])), levels)
+    train = table.filter(pl.col("WEEK_NUM") <= LAST_TRAIN_WEEK)
+    validation = table.filter(pl.col("WEEK_NUM") > LAST_TRAIN_WEEK)
+    booster = train_lgbm(train, lgbm["features"], lgbm["levels"], lgbm["params"], lgbm["rounds"])
+    for name, p in [("scorecard", predict_scorecard(config["scorecard"], train)),
+                    ("lgbm", predict_lgbm(booster, train, lgbm["features"], lgbm["levels"]))]:
+        gini = scores(train["target"].to_numpy(), p)["gini"]
+        if abs(gini - config["train_gini"][name]) > 1e-4:
+            raise ValueError(f"{name} did not reproduce: train Gini {gini} vs {config['train_gini'][name]}")
+    return train, validation, booster
