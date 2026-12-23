@@ -185,7 +185,17 @@ Weeks with only one class are left out and listed; weeks with fewer than 20 defa
 
 ## 9. Phases 3 and 4
 
-Phase 3: calibrate PD on validation and report Brier score, log loss and a decile reliability table (optimistic there, because it is fitted there). Plot approval rate against bad rate. Simulate profit from stated margin, loss given default, exposure and funding cost assumptions, with a sensitivity table. Reason codes come from scorecard points or LightGBM SHAP values; outputs show only how often each code appears.
+The owner confirmed LightGBM as the primary model on 2026-12-24. Everything below was written before any Phase 3 result.
+
+Calibration: a two-parameter logistic fit on LightGBM's raw score, without regularisation. No other method is tried. It is first fitted on weeks 56 to 62 and checked on 63 to 69, then refitted on 56 to 69 and frozen. The final fit is measured in sample.
+
+Profit uses illustrative assumptions, per unit of exposure, the same for every loan (the dataset's amounts are not real currency): revenue 0.18, funding 0.05, operating cost 0.03, loss given default 0.60. A good loan earns 0.10 and a bad one loses 0.68. The cutoff is derived, not searched for: approve when the calibrated PD is below (r - f - c) / (r + LGD) = 0.128. The assumptions are not changed after seeing results.
+
+Reported: profit against approving everyone; sensitivity to loss given default, revenue, funding and default rates 1.25 and 1.5 times higher, with the cutoff both held and re-derived; approval and bad rate in 5-point steps and by week. "Approval" means the share of cases in this dataset. If it holds only granted loans, none of this describes rejected applicants.
+
+Reason codes: LightGBM contributions, summed within a reason group before ranking. A declined case gets up to four groups that raise its risk, with separate wording when the main value is missing. Only code frequencies are published.
+
+Also checked, as a diagnostic only: whether the year and month of past maximum delinquency in `credit_bureau_a_1` fall after the decision. Nothing is retrained on the strength of it without the owner's say.
 
 Phase 4: commit and tag the frozen config, then score weeks 70 to 91 once. Both models are scored in that one run, with the primary declared beforehand. Report PSI for the score and the top 10 features, train against test, on train decile bins (under 0.1 stable, 0.1 to 0.25 watch, above 0.25 shifted).
 
