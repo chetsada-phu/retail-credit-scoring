@@ -47,6 +47,16 @@ python3 kernels/build.py phase3 reports/phase2a.json
 kaggle kernels push -p kernels/phase3
 ```
 
+The late bureau event check:
+
+```bash
+python3 kernels/build.py phase3b reports/phase2a.json
+```
+
+```bash
+kaggle kernels push -p kernels/phase3b
+```
+
 ```bash
 kaggle kernels push -p kernels/phase1
 ```

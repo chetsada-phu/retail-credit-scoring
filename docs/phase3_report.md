@@ -6,9 +6,9 @@ All costs and profits are simulated from made-up assumptions. Calibration and po
 
 ## Summary
 
-At a cutoff of 12.8%, 91.5% of validation cases are approved, with a bad rate of 2.93% against 4.52% for approving everyone. Simulated profit is 70.6 against 64.7 per 1,000 applications, in units of one loan's exposure.
+At a cutoff of 12.8%, 91.5% of validation cases are approved, with a bad rate of 2.93% against 4.52% for approving everyone. Simulated profit is 70.6 against 64.7 per 1,000 applications, in units of one loan's exposure. Those figures are in sample. With the calibration fitted on weeks 56 to 62 and applied to weeks 63 to 69, the policy earns 76.6 against 74.5 for approving everyone: a gain of about 2 per 1,000 instead of 6. Part of the drop comes from the lower default rate in those weeks.
 
-Calibration does not hold well over time. Fitted on weeks 56 to 62, it expects 3.96% defaults on weeks 63 to 69 and 3.27% happen. There the uncalibrated score, which expects 3.02%, is closer, and has slightly better Brier score and log loss. The frozen calibration is fitted to a 4.52% default rate. If the test period defaults less, it will overstate risk and decline more cases than the assumptions call for.
+Calibration does not hold well over time. Fitted on weeks 56 to 62, it expects 3.96% defaults on weeks 63 to 69 and 3.27% happen. There the uncalibrated score, which expects 3.02%, is closer, and has slightly better Brier score and log loss. The frozen calibration is fitted to a 4.52% default rate. If the test period defaults less, it will overstate risk and decline more cases than the assumptions call for. If the test period defaults more, it will understate risk and approve too many.
 
 ## Calibration
 
@@ -78,7 +78,7 @@ A good loan earns 0.10. A bad one loses 0.68. Approving is worth it when the pro
 
 ## Sensitivity
 
-One assumption changes at a time. "Held" keeps the 12.8% cutoff. "Re-derived" recomputes it. The multiplier rows raise every probability of default, so their profit is expected profit only.
+One assumption changes at a time. "Held" keeps the 12.8% cutoff. "Re-derived" recomputes it. The multiplier rows raise every probability of default, so their profit is expected profit only. Their re-derived cutoff is shown on the model's own PD scale (12.82% / 1.25 = 10.26%).
 
 | Scenario | Approval, held | Expected profit, held | Re-derived cutoff | Approval, re-derived | Expected profit, re-derived |
 |---|---|---|---|---|---|
@@ -141,10 +141,12 @@ For each declined case, LightGBM's contributions are summed by group, and up to 
 | `loan_terms` | Terms of this or earlier loans | 6.0% | 38.7% | 0.0% |
 | `recent_enquiries` | Recent applications or credit bureau enquiries | 5.9% | 33.2% | 0.3% |
 | `contact_details` | Contact details shared with other applications | 0.5% | 30.5% | 0.0% |
-| `repayment_record` | Pattern of past instalment payments | 0.0% | 23.8% | 0.6% |
-| `application_details` | Details of how the application was made | 0.0% | 1.1% | 0.0% |
+| `repayment_record` | Pattern of past instalment payments | under 20 cases | 23.8% | 0.6% |
+| `application_details` | Details of how the application was made | under 20 cases | 1.1% | 0.0% |
 
-Two codes need care before anyone uses them. 17% of declines list missing income or tax information, which depends on which tax registry covered the person. 30% list contact details shared with other applications, which an applicant may be unable to explain or change. The grouping is a judgement, and several columns are masked categories.
+Main reasons with fewer than 20 cases are not published (43 cases in total).
+
+Two codes need care before anyone uses them. 17% of declines list missing information in the income and tax group, which holds tax records, income and employment sector. Why it is missing was not checked. 30% list contact details shared with other applications, which an applicant may be unable to explain or change. The grouping is a judgement, and several columns are masked categories.
 
 ## Bureau events dated after the decision
 
@@ -157,7 +159,24 @@ The check left open after Phase 2, on train weeks. It compares the year and mont
 | Closed contracts, maximum days past due | 4,043,497 | 0.11% | 1 |
 | Closed contracts, maximum overdue amount | 4,048,412 | 0.10% | 1 |
 
-About 3% of active-contract records are one month ahead. The model uses these values, including `dpdmaxdateyear_596T` and `dpdmax_139P`, and nothing has been retrained. The effect on the metrics has not been measured.
+Many of those records have a maximum of zero. The second check counts only records with a maximum above zero, using the data after the post-decision rules.
+
+| Event | Window | Late share of records | Late share of cases |
+|---|---|---|---|
+| Active contracts, maximum days past due | train | 6.3% | 7.5% |
+| Active contracts, maximum days past due | validation | 8.3% | 9.8% |
+| Active contracts, maximum overdue amount | train | 3.6% | 4.5% |
+| Active contracts, maximum overdue amount | validation | 4.3% | 5.5% |
+| Closed contracts, maximum days past due | train | 0.1% | 0.2% |
+| Closed contracts, maximum days past due | validation | 0.1% | 0.3% |
+| Closed contracts, maximum overdue amount | train | 0.0% | 0.1% |
+| Closed contracts, maximum overdue amount | validation | 0.1% | 0.2% |
+
+On validation, 5,443 cases have at least one late event. Blanking those values and their dates, and rescoring with the same model, takes Gini from 0.6536 to 0.6518, a fall of 0.0018. The plan's line for asking the owner was 0.01, so the result is recorded and nothing changes.
+
+Affected cases default at 12.0% and the rest at 4.2%. This does not measure leakage: every affected case has a delinquency on record by definition, while most of the others have none.
+
+The check cannot detect events later in the decision month, does not test refreshed balances, and does not show what a model trained without these values would do.
 
 ## Limitations
 
