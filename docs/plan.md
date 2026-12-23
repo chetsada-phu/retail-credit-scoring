@@ -128,6 +128,16 @@ Single-feature checks miss combinations. The model report will also state how we
 
 Update and refresh dates show that many bureau records changed after the decision date (see the [Phase 1 report](phase1_report.md)). That goes in the limitations.
 
+### Post-decision rules (approved 2026-12-24, after Phase 1)
+
+- Records created after the decision are dropped: `applprev_1` (`creationdate_885D`, together with its `applprev_2` rows), `credit_bureau_b_1` (`contractdate_551D`), `credit_bureau_b_2` (`pmts_date_1107D`).
+- A `credit_bureau_a_1` row holds an active contract and a closed one. Only the columns of the contract that started late (`dateofcredstart_739D` or `dateofcredstart_181D`) are blanked, and the row is dropped when it holds no other contract. A `credit_bureau_a_2` row likewise holds two payment histories; the late one's days past due and overdue amount are blanked.
+- Event dates after the decision are blanked. Contract end, maturity, scheduled instalment and offer validity dates stay. The column lists are in `src/rcs/features.py`.
+- Record, response, assignment, update and refresh timestamps are not predictors.
+- The three tax registries become one: each case takes the first of A, B, C that has records, with amounts and count only.
+
+Precomputed totals and refreshed balances cannot be corrected this way.
+
 ## 7. Keeping and dropping features
 
 All rules use train only, in this order.
@@ -140,13 +150,25 @@ All rules use train only, in this order.
 6. Scorecard only: IV of at least 0.02; bins of at least 5% of train, monotonic for numeric features, with a separate missing bin; coefficient signs consistent with WoE; VIF below 5; at most 30 features.
 7. LightGBM only: drop features with no gain in any fold.
 
+Order of application: exclusions and level pooling, proxy audit, missing or constant, PSI (with a bin for missing values), then a review screen, then the rules above. The review screen leaves out any feature with AUC above 0.80 in either direction or IV above 0.5 until someone has written down why it is safe.
+
+Correlation is measured on WoE values (so there are no gaps), on a seeded sample of 200,000 rows, and refitted inside each fold.
+
 The Phase 2 report lists how many features each rule removed.
 
 ## 8. Models and metrics
 
 Baseline: WoE logistic regression scorecard. Challenger: LightGBM.
 
-Choosing the primary model, fixed now:
+Fixed before any result:
+
+- Inside a fold, LightGBM picks its tree count by early stopping on the last 4 weeks of the fit window, never on the evaluation weeks, then refits on the whole window.
+- The only grid is `num_leaves` 31 or 63, chosen by mean early-stopping AUC. Final tree count is the median over folds.
+- Out-of-fold predictions are pooled for weekly Gini and stability only. AUC is quoted per fold, because each fold has its own score scale.
+- Phase 2a sees weeks 0 to 55 only and freezes the settings. Phase 2b scores weeks 56 to 69 once, with no tuning afterwards.
+- Bootstrap: 500 replicates, seed 2026.
+
+Choosing the primary model:
 
 1. LightGBM must beat the scorecard on the stability metric computed on pooled out-of-fold predictions for weeks 28 to 55.
 2. On validation, the 95% interval of a paired bootstrap on the difference in overall Gini must lie above zero.

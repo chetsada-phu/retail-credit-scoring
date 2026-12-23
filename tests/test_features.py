@@ -10,7 +10,7 @@ from rcs import features, phase1
 @pytest.fixture
 def built(tmp_path):
     root = make_root(tmp_path)
-    table, stats = features.build(root)
+    table, stats = features.build(root, rules=False)
     return table.sort("case_id"), stats
 
 
@@ -128,4 +128,4 @@ def test_unparseable_dates_are_counted(tmp_path):
     root = make_root(tmp_path)
     path = root / "train" / "train_static_0_0.parquet"
     pl.read_parquet(path).with_columns(lastdate_2D=pl.Series(["bad", None])).write_parquet(path)
-    assert features.build(root)[1]["unparsed_dates"] == {"static_0__lastdate_2D": 1}
+    assert features.build(root, rules=False)[1]["unparsed_dates"] == {"static_0__lastdate_2D": 1}

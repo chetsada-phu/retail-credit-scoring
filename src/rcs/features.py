@@ -24,6 +24,54 @@ EXCLUDED = {
     "applprev_2": ["conts_type_509L"],
     "credit_bureau_a_2": ["subjectroles_name_541M", "subjectroles_name_838M"],
 }
+# Post-decision rules (docs/plan.md, section 6). Applied when build(rules=True).
+TIMESTAMPS = {
+    "static_cb_0": ["responsedate_1012D", "responsedate_4527233D", "responsedate_4917613D",
+                    "assignmentdate_238D", "assignmentdate_4527235D", "assignmentdate_4955616D"],
+    "credit_bureau_a_1": ["lastupdate_1112D", "lastupdate_388D", "refreshdate_3813885D"],
+    "credit_bureau_b_1": ["lastupdate_260D"],
+}
+BLANK_IF_LATE = {
+    "static_0": ["datefirstoffer_1144D", "datelastunpaid_3546854D", "dtlastpmtallstes_4499206D",
+                 "firstclxcampaign_1125D", "lastactivateddate_801D", "lastapplicationdate_877D",
+                 "lastapprdate_640D", "lastdelinqdate_224D", "lastrejectdate_50D",
+                 "lastrepayingdate_696D", "maxdpdinstldate_3546855D", "payvacationpostpone_4187118D"],
+    "applprev_1": ["approvaldate_319D", "dateactivated_425D", "dtlastpmt_581D",
+                   "dtlastpmtallstes_3545839D"],
+    "credit_bureau_a_1": ["dateofrealrepmt_138D", "numberofoverdueinstlmaxdat_148D",
+                          "numberofoverdueinstlmaxdat_641D", "overdueamountmax2date_1002D",
+                          "overdueamountmax2date_1142D"],
+}
+DROP_IF_LATE = {"applprev_1": "creationdate_885D", "credit_bureau_b_1": "contractdate_551D",
+                "credit_bureau_b_2": "pmts_date_1107D"}
+# credit_bureau_a_1 holds an active and a closed contract side by side: (start date, columns)
+BUREAU_SIDES = [
+    ("dateofcredstart_739D", """annualeffectiverate_63L classificationofcontr_13M contractst_545M
+     credlmt_935A dateofcredend_289D dateofcredstart_739D dpdmax_139P dpdmaxdatemonth_89T
+     dpdmaxdateyear_596T financialinstitution_591M instlamount_768A monthlyinstlamount_332A
+     nominalrate_281L numberofinstls_320L numberofoutstandinstls_59L numberofoverdueinstlmax_1039L
+     numberofoverdueinstlmaxdat_641D numberofoverdueinstls_725L outstandingamount_362A
+     overdueamount_659A overdueamountmax2_14A overdueamountmax2date_1142D overdueamountmax_155A
+     overdueamountmaxdatemonth_365T overdueamountmaxdateyear_2T periodicityofpmts_837L
+     prolongationcount_599L purposeofcred_426M residualamount_856A subjectrole_182M
+     totalamount_996A""".split()),
+    ("dateofcredstart_181D", """annualeffectiverate_199L classificationofcontr_400M contractst_964M
+     credlmt_230A dateofcredend_353D dateofcredstart_181D dateofrealrepmt_138D dpdmax_757P
+     dpdmaxdatemonth_442T dpdmaxdateyear_896T financialinstitution_382M instlamount_852A
+     interestrate_508L monthlyinstlamount_674A nominalrate_498L numberofinstls_229L
+     numberofoutstandinstls_520L numberofoverdueinstlmax_1151L numberofoverdueinstlmaxdat_148D
+     numberofoverdueinstls_834L outstandingamount_354A overdueamount_31A overdueamountmax2_398A
+     overdueamountmax2date_1002D overdueamountmax_35A overdueamountmaxdatemonth_284T
+     overdueamountmaxdateyear_994T periodicityofpmts_1102L prolongationcount_1120L
+     purposeofcred_874M residualamount_488A subjectrole_93M totalamount_6A""".split()),
+]
+# (year, month, value columns) of the two payment histories sharing a credit_bureau_a_2 row
+PAYMENTS = {
+    "active": ("pmts_year_1139T", "pmts_month_158T", ["pmts_dpd_1073P", "pmts_overdue_1140A"]),
+    "closed": ("pmts_year_507T", "pmts_month_706T", ["pmts_dpd_303P", "pmts_overdue_1152A"]),
+}
+TAX = [("tax_registry_a_1", "amount_4527230A"), ("tax_registry_b_1", "amount_4917619A"),
+       ("tax_registry_c_1", "pmtamount_36A")]  # first provider with records wins
 KEYS = ["case_id", "num_group1", "num_group2"]
 CONTEXT = ["decision", "WEEK_NUM"]
 YEAR = re.compile(r"year_\d+T$")
@@ -38,10 +86,10 @@ def shard_paths(root, table):
     return paths
 
 
-def load_base(root):
+def load_base(root, last_week=LAST_VAL_WEEK):
     """Weeks above LAST_VAL_WEEK are the test window and are not loaded before Phase 4."""
     return (pl.scan_parquet(shard_paths(root, "base")[0])
-            .filter(pl.col("WEEK_NUM") <= LAST_VAL_WEEK)
+            .filter(pl.col("WEEK_NUM") <= min(last_week, LAST_VAL_WEEK))
             .with_columns(pl.col("date_decision").str.to_date("%Y-%m-%d"))
             .collect())
 
@@ -76,6 +124,66 @@ def transform(lf):
         else:
             out.append(col)
     return lf.select(out)
+
+
+def is_late(name):
+    date = pl.col(name).str.to_date("%Y-%m-%d", strict=False)
+    return (date > pl.col("decision")).fill_null(False)
+
+
+def months_ahead(year, month):
+    return ((pl.col(year) - pl.col("decision").dt.year()) * 12
+            + pl.col(month) - pl.col("decision").dt.month())
+
+
+def blank(columns, when):
+    return [pl.when(when).then(None).otherwise(pl.col(c)).alias(c) for c in columns]
+
+
+def apply_rules(lf, table, root, base):
+    """Remove what was dated after the decision. Works on raw columns, before transform."""
+    names = lf.collect_schema().names()
+    if DROP_IF_LATE.get(table) in names:
+        lf = lf.filter(~is_late(DROP_IF_LATE[table]))
+    if table == "applprev_2":
+        for path in shard_paths(root, "applprev_1"):
+            previous = scan(path, "applprev_1", base)
+            if "creationdate_885D" in previous.collect_schema().names():
+                dropped = previous.filter(is_late("creationdate_885D")).select("case_id", "num_group1")
+                lf = lf.join(dropped, on=["case_id", "num_group1"], how="anti")
+    if table == "credit_bureau_a_1":
+        sides = [(start, cols) for start, cols in BUREAU_SIDES if start in names]
+        if sides:
+            late = [is_late(start) for start, _ in sides]
+            usable = [pl.col(start).is_not_null() & ~flag for (start, _), flag in zip(sides, late)]
+            # drop a row only when every contract it holds started after the decision
+            lf = lf.filter(~pl.any_horizontal(late) | pl.any_horizontal(usable))
+            for (start, cols), flag in zip(sides, late):
+                lf = lf.with_columns(blank([c for c in cols if c in names], flag))
+    if table == "credit_bureau_a_2":
+        for year, month, values in PAYMENTS.values():
+            if year in names and month in names:
+                late = (months_ahead(year, month) > 0).fill_null(False)
+                lf = lf.with_columns(blank([c for c in values if c in names], late))
+    event_dates = [c for c in BLANK_IF_LATE.get(table, []) if c in names]
+    lf = lf.with_columns(pl.when(is_late(c)).then(None).otherwise(pl.col(c)).alias(c)
+                         for c in event_dates)
+    return lf.drop(TIMESTAMPS.get(table, []), strict=False)
+
+
+def merged_tax(root, base):
+    """One provider per case, amount and count only."""
+    parts = []
+    for priority, (table, amount) in enumerate(TAX):
+        lf = pl.concat([scan(p, table, base) for p in shard_paths(root, table)])
+        col = pl.col(amount).cast(pl.Float32)
+        parts.append(lf.group_by("case_id").agg(
+            pl.len().alias("count"), col.max().alias("amount__max"), col.min().alias("amount__min"),
+            col.mean().alias("amount__mean"),
+            pl.when(col.count() > 0).then(col.sum()).alias("amount__sum"),
+        ).with_columns(pl.lit(priority).alias("priority")).collect())
+    merged = pl.concat(parts).sort("case_id", "priority").unique("case_id", keep="first").drop("priority")
+    return merged.rename({c: f"tax_registry__{c}" for c in merged.columns if c != "case_id"})
 
 
 def count_after(stats, key, frame, value):
@@ -183,7 +291,7 @@ def bureau_b_2(lf):
     return across_contracts(contracts, stats)
 
 
-def aggregate(root, table, base, after, unparsed):
+def aggregate(root, table, base, after, unparsed, rules):
     paths = shard_paths(root, table)
     modes = low_cardinality(paths, table, base) if table in DEPTH1 else set()
     parts = []
@@ -191,28 +299,23 @@ def aggregate(root, table, base, after, unparsed):
     for path in paths:
         raw = scan(path, table, base)
         names = raw.collect_schema().names()
-        if table == "credit_bureau_a_2":
-            for kind, year, month, values in [
-                    ("active", "pmts_year_1139T", "pmts_month_158T",
-                     ["pmts_dpd_1073P", "pmts_overdue_1140A"]),
-                    ("closed", "pmts_year_507T", "pmts_month_706T",
-                     ["pmts_dpd_303P", "pmts_overdue_1152A"])]:
+        if table == "credit_bureau_a_2" and not rules:
+            for kind, (year, month, values) in PAYMENTS.items():
                 if year in names and month in names:
-                    ahead = ((pl.col(year) - pl.col("decision").dt.year()) * 12
-                             + pl.col(month) - pl.col("decision").dt.month())
+                    ahead = months_ahead(year, month)
                     count_after(after, f"{table}__pmts_year_month", raw, ahead)
                     paid = pl.any_horizontal(pl.col(c).is_not_null() for c in values if c in names)
                     count_after(after, f"{table}__{kind}_payments", raw.filter(paid), ahead)
-        lf = transform(raw)
+        lf = transform(apply_rules(raw, table, root, base) if rules else raw)
         dates = [c for c, t in raw.collect_schema().items() if c.endswith("D") and t == pl.String]
-        if dates:
+        if dates and not rules:
             counts = [frame.select(pl.col(dates).count()).collect().row(0) for frame in (raw, lf)]
             for name, before, parsed in zip(dates, *counts):
                 if before != parsed:
                     key = f"{table}__{name}"
                     unparsed[key] = unparsed.get(key, 0) + before - parsed
         for name in names:
-            if name.endswith("D") and name in lf.collect_schema().names():
+            if not rules and name.endswith("D") and name in lf.collect_schema().names():
                 count_after(after, f"{table}__{name}", lf, pl.col(name))
         if table in DEPTH0:
             out = lf.drop(CONTEXT)
@@ -234,12 +337,17 @@ def aggregate(root, table, base, after, unparsed):
     return frame.rename({c: f"{table}__{c}" for c in frame.columns if c != "case_id"})
 
 
-def build(root):
-    base = load_base(root)
+def build(root, rules=True, last_week=LAST_VAL_WEEK):
+    base = load_base(root, last_week)
     table, after, unparsed = base, {}, {}
     coverage = base.select("case_id")
-    for name in DEPTH0 + DEPTH1 + ["person_1"] + DEPTH2:
-        part = aggregate(root, name, base, after, unparsed)
+    tax = [t for t, _ in TAX]
+    tables = DEPTH0 + DEPTH1 + ["person_1"] + DEPTH2
+    if rules:
+        tables = [t for t in tables if t not in tax] + ["tax_registry"]
+    for name in tables:
+        part = (merged_tax(root, base) if name == "tax_registry"
+                else aggregate(root, name, base, after, unparsed, rules))
         coverage = coverage.with_columns(pl.col("case_id").is_in(part["case_id"].implode()).alias(name))
         table = table.join(part, on="case_id", how="left")
         if table.height != base.height or table["case_id"].n_unique() != base.height:

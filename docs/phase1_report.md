@@ -1,6 +1,6 @@
 # Phase 1: one row per case, default rate and missingness over time
 
-Run on 2026-12-24 in a private Kaggle kernel (`kernels/phase1`). All figures come from [reports/phase1.json](../reports/phase1.json), which holds aggregates only. Weeks 70 to 91, the test window, were not loaded.
+Run on 2026-12-24 in a private Kaggle kernel (`kernels/phase1`). All figures come from [reports/phase1.json](../reports/phase1.json), which holds aggregates only. Weeks 70 to 91, the test window, were not loaded. These figures describe the data as delivered, before the post-decision rules in section 6 of the plan.
 
 ## What was built
 

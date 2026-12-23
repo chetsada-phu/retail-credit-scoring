@@ -1,5 +1,5 @@
 """Tiny synthetic tables with the competition's file layout. No real data."""
-import datetime as dt
+import re
 
 import polars as pl
 
@@ -8,6 +8,9 @@ DECISION = "2019-03-10"
 
 def write(root, table, shard_frames):
     (root / "train").mkdir(exist_ok=True)
+    for old in (root / "train").glob("*.parquet"):
+        if re.fullmatch(rf"train_{table}(_\d+)?\.parquet", old.name):
+            old.unlink()
     for i, frame in enumerate(shard_frames):
         suffix = f"_{i}" if len(shard_frames) > 1 else ""
         frame.write_parquet(root / "train" / f"train_{table}{suffix}.parquet")
@@ -64,5 +67,7 @@ def make_root(root):
         "pmts_date_1107D": ["2019-03-09", "2019-03-12"]})])
     for table in ["other_1", "tax_registry_a_1", "tax_registry_b_1", "tax_registry_c_1",
                   "credit_bureau_b_1", "deposit_1", "debitcard_1"]:
-        write(root, table, [pl.DataFrame({"case_id": [1], "num_group1": [0], "amt_1A": [1.0]})])
+        amount = {"tax_registry_a_1": "amount_4527230A", "tax_registry_b_1": "amount_4917619A",
+                  "tax_registry_c_1": "pmtamount_36A"}.get(table, "amt_1A")
+        write(root, table, [pl.DataFrame({"case_id": [1], "num_group1": [0], amount: [1.0]})])
     return root

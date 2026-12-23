@@ -53,7 +53,7 @@ def by_period(table, period, min_cell):
 
 
 def run(root, out_path, min_cell=20):
-    table, stats = build(root)
+    table, stats = build(root, rules=False)  # Phase 1 describes the data as delivered
     features = [c for c in table.columns if c not in NOT_FEATURES]
     window = (pl.when(pl.col("WEEK_NUM") <= LAST_TRAIN_WEEK).then(pl.lit("train"))
               .otherwise(pl.lit("validation")).alias("window"))
