@@ -68,3 +68,9 @@ def test_frozen_phase4_script_rehearses_then_scores_the_test_window(tmp_path):
     test = run("phase4", tmp_path / "t.json")
     assert test["window"] == [70, 91] and test["models"]["lgbm"]["by_week"][0]["week"] == 70
     assert set(test["psi"]) == {"score_train_vs_test", "score_validation_vs_test", "features_train_vs_test"}
+
+    build("phase5", frozen, tmp_path / "3.json", tmp_path / "t.json")
+    audit = run("phase5", tmp_path / "a.json")
+    assert set(audit) == {"validation", "test"}
+    assert audit["test"]["all"]["cases"] == test["models"]["lgbm"]["overall"]["cases"]
+    assert set(audit["test"]["gender"]) <= {"female", "male", "unknown"}

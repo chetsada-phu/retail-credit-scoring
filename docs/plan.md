@@ -228,6 +228,6 @@ Approved by the owner on 2026-12-24, after the test run. Descriptive only: no ch
 - Predictions were never saved, so the audit rebuilds them from `config/frozen.json`, rescores validation and test, and must reproduce the published Gini, approval rate and declined count for both.
 - LightGBM only, since the scorecard has no frozen calibration or cutoff. Validation and test are reported separately.
 - Groups: gender as recorded (plus unknown), and age at the decision date in bands under 25, 25-34, 35-44, 45-54, 55-64, 65 and over (plus unknown for missing ages or ages outside 18 to 100). Gender and age are used to group results, never as model inputs.
-- Per group: cases, approval rate, approval rate among non-defaulters, observed default rate, predicted over observed PD, AUC, and predicted and observed rates. Wilson 95% intervals for rates; 500 bootstrap samples (seed 2026) for AUC, the PD ratio and gaps against the largest group in each dimension.
+- Per group: cases, approval rate, approval rate among non-defaulters, observed default rate, predicted over observed PD, AUC, and predicted and observed rates. Wilson 95% intervals for rates; 500 bootstrap samples (seed 2026) for AUC, the PD ratio and gaps against the largest known group in each dimension.
 - A group is flagged small under 500 cases or 50 defaults. Any count under 20, including declined and default counts, is hidden with the figures that would reveal it.
 - Any later change based on these results makes a version 2, and the test window is no longer clean for it.
