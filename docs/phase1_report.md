@@ -49,33 +49,60 @@ The tax registry provider changes from C to A and then to B. A model that leans 
 
 ## Dates after the decision date
 
-Many columns hold dates later than `date_decision`. Some are expected, such as contract end and maturity dates, or the timestamp of a bureau response. Others describe events that should not be known yet. In train:
+Many columns hold dates later than `date_decision`. No date failed to parse. For event dates, the gap is short: the median is 4 to 14 days and nine in ten are within about two weeks. Contract end, maturity and scheduled instalment dates run much further ahead, as expected.
+
+In train:
 
 - 2.2% of previous-application records were created after the decision.
-- 8.5% of bureau payment records are dated in a later month.
+- Bureau payment rows that hold a payment value and are dated in a later month: 4.6% for active contracts and 0.1% for closed ones, all about one month ahead.
+- Bureau records were often updated or refreshed after the decision: `lastupdate_1112D` 66.0%, `refreshdate_3813885D` 53.3%, bureau B `lastupdate_260D` 90.1%. Balances and overdue amounts may therefore describe a later state than the lender saw.
 
-Cases with such dates default more often than cases whose latest date is before the decision:
+For some columns, cases dated after the decision default much more often. For others there is no difference or the opposite. "Month mix" is the rate these cases would have if only their decision month mattered, so timing does not explain the gaps.
 
-| Column | Latest date of | Cases dated after | Default rate if after | If not after |
-|---|---|---|---|---|
-| `static_0__lastapplicationdate_877D` | latest previous application | 81,914 | 4.9% | 3.2% |
-| `static_0__lastdelinqdate_224D` | latest delinquency | 21,150 | 7.4% | 4.4% |
-| `static_0__datelastunpaid_3546854D` | latest unpaid instalment | 20,723 | 7.3% | 4.2% |
-| `static_0__lastrejectdate_50D` | latest rejection | 26,522 | 7.2% | 4.1% |
-| `credit_bureau_a_1__overdueamountmax2date_1002D__max` | date of largest overdue amount | 430 | 14.2% | 3.8% |
-| `credit_bureau_a_1__numberofoverdueinstlmaxdat_641D__max` | date of most overdue instalments | 23,205 | 9.1% | 4.5% |
+| Column | Latest date of | Days after, median / p90 | Cases after | Default rate | Month mix | Rate if not after |
+|---|---|---|---|---|---|---|
+| `lastdelinqdate_224D` | latest delinquency | 7 / 12 | 21,150 | 7.4% | 3.2% | 4.4% |
+| `datelastunpaid_3546854D` | latest unpaid instalment | 7 / 12 | 20,723 | 7.3% | 3.2% | 4.2% |
+| `lastrejectdate_50D` | latest rejection | 10 / 13 | 26,522 | 7.2% | 3.1% | 4.1% |
+| `lastapplicationdate_877D` | latest previous application | 13 / 14 | 81,914 | 4.9% | 3.2% | 3.2% |
+| `overdueamountmax2date_1002D` | largest overdue amount | 5 / 10 | 430 | 14.2% | 3.3% | 3.8% |
+| `lastrepayingdate_696D` | latest repayment | 12 / 13 | 1,596 | 10.1% | 3.2% | 15.7% |
+| `responsedate_1012D` | bureau response | 14 / 14 | 718,048 | 2.9% | 2.9% | 4.1% |
+| `lastupdate_1112D` | active contract update | 5 / 10 | 737,049 | 3.1% | 3.2% | 3.3% |
+| `pmts_date_1107D` | bureau B payment | 4 / 7 | 3,183 | 6.0% | 3.3% | 6.2% |
 
-This is consistent with the data having been extracted after the decision for some cases, which would leak the outcome. It could also come from how the dates were anonymised. The files do not say which.
+Two readings fit. The data may have been pulled up to about two weeks after the decision, or the dates may have been shifted during anonymisation. The files do not say which. Part of the gap may also be recency: a delinquency last week says more than one from years ago, whichever side of the decision it lands on. Two weeks is probably shorter than the time to a first instalment, but the default definition is unknown, so we cannot rule out leakage.
 
-No single feature is strong enough to give a leak away on its own. The furthest from chance among 721 numeric features is `static_cb_0__riskassesment_940T` with AUC 0.297, below the plan's 0.80 review line. That screen does not clear the post-decision values.
+Among the 721 numeric features, the furthest from chance is `static_cb_0__riskassesment_940T` with AUC 0.297, which is 0.703 read in the other direction. Nothing reaches the plan's 0.80 review line. The 44 text features were not screened, and a screen of single features does not clear the post-decision values.
 
-## Proposed for Phase 2
+## Proposed rules for Phase 2
 
-1. Before aggregating, drop records created after the decision and blank event dates that fall after it. Keep contract end and maturity dates. Totals that the lender computed in advance, such as those in `static_0`, cannot be corrected this way and stay a limitation.
-2. Merge the three tax registry sources into one set of amount and count features.
+Drop these records before aggregating:
 
-Neither is done yet. Both change the plan and are yours to decide.
+| Table | Record dropped when |
+|---|---|
+| `applprev_1`, and its rows in `applprev_2` | `creationdate_885D` is after the decision |
+| `credit_bureau_a_1` | `dateofcredstart_181D` or `dateofcredstart_739D` is after the decision |
+| `credit_bureau_b_1` | `contractdate_551D` is after the decision |
+| `credit_bureau_a_2` | the payment month is later than the decision month |
+| `credit_bureau_b_2` | `pmts_date_1107D` is after the decision |
+
+Keep the record but blank these dates when they fall after the decision:
+
+- `applprev_1`: `approvaldate_319D`, `dateactivated_425D`, `dtlastpmt_581D`, `dtlastpmtallstes_3545839D`
+- `credit_bureau_a_1`: `dateofrealrepmt_138D`, `numberofoverdueinstlmaxdat_148D`, `numberofoverdueinstlmaxdat_641D`, `overdueamountmax2date_1002D`, `overdueamountmax2date_1142D`
+- `static_0`: `datefirstoffer_1144D`, `datelastunpaid_3546854D`, `dtlastpmtallstes_4499206D`, `firstclxcampaign_1125D`, `lastactivateddate_801D`, `lastapplicationdate_877D`, `lastapprdate_640D`, `lastdelinqdate_224D`, `lastrejectdate_50D`, `lastrepayingdate_696D`, `maxdpdinstldate_3546855D`, `payvacationpostpone_4187118D`
+
+Keep as they are: contract end and maturity dates, `firstdatedue_489D`, `firstnonzeroinstldate_307D` and `validfrom_1069D`, which can legitimately be in the future.
+
+Stop using record timestamps as predictors, and keep their records: `recorddate_4527225D`, `processingdate_168D`, `responsedate_*`, `assignmentdate_*`, `lastupdate_*` and `refreshdate_3813885D`. `recorddate_4527225D` is after the decision in every record, so filtering on it would delete the whole source.
+
+Merge the three tax registries into one set of amount and count features. Each case takes one provider, the first of A, B, C that has records, so overlapping months are not counted twice.
+
+Totals that the lender or bureau computed in advance, such as those in `static_0`, and refreshed balances cannot be corrected by these rules.
+
+None of this is done yet.
 
 ## Limitations
 
-Depth 1 and 2 "after the decision" figures count records, not cases. The default-rate comparison is descriptive: the two groups may differ in other ways, such as length of history. The kernel's memory use was not measured.
+Depth 1 and 2 "after the decision" shares count records, not cases. The default-rate comparison is descriptive and the groups may differ in other ways. The kernel's memory use was not measured.

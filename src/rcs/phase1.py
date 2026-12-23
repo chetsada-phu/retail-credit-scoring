@@ -30,11 +30,13 @@ def single_feature_auc(train, features, min_cell):
 def default_rate_by_late_date(train, features, min_cell):
     """Default rate split by whether a case's latest date falls after the decision."""
     out = {}
+    train = train.with_columns(pl.col("target").mean().over("MONTH").alias("month_rate"))
     for name in filter(LATEST_DATE.search, features):
         groups = {}
         for label, keep in [("after", pl.col(name) > 0), ("not_after", pl.col(name) <= 0)]:
-            target = train.filter(keep)["target"]
-            groups[label] = {"cases": target.len(), "default_rate": target.mean()}
+            rows = train.filter(keep)
+            groups[label] = {"cases": rows.height, "default_rate": rows["target"].mean(),
+                             "rate_from_month_mix": rows["month_rate"].mean()}
         sizes = [g["cases"] for g in groups.values()]
         if groups["after"]["cases"] and (min_cell <= 1 or min(sizes) >= min_cell):
             out[name] = groups
@@ -73,6 +75,7 @@ def run(root, out_path, min_cell=20):
         "missing_by_window": {c: {w["window"]: w[c] for w in by_window} for c in features},
         "missing_by_month": missing_month.to_dict(as_series=False),
         "after_decision": stats["after_decision"],
+        "unparsed_dates": stats["unparsed_dates"],
         "train_auc": single_feature_auc(train, features, min_cell),
         "default_rate_by_late_date": default_rate_by_late_date(train, features, min_cell),
     }

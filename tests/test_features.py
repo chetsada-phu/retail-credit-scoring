@@ -35,7 +35,7 @@ def test_dates_become_days_from_decision(built):
     table, stats = built
     assert row(table, 1)["static_0__lastdate_2D"] == -9
     assert row(table, 3)["static_0__lastdate_2D"] == 10
-    assert stats["after_decision"]["static_0__lastdate_2D"] == {"non_null": 1, "after": 0}  # train only
+    assert stats["after_decision"]["static_0__lastdate_2D"] == {"non_null": 1, "after": 0, "lag_median": None, "lag_p90": None}
 
 
 def test_years_become_years_before_decision_and_months_are_dropped(built):
@@ -81,8 +81,10 @@ def test_other_depth2_tables(built):
 
 def test_payments_dated_after_the_decision_are_counted(built):
     stats = built[1]["after_decision"]
-    assert stats["credit_bureau_a_2__pmts_year_month"] == {"non_null": 3, "after": 1}
-    assert stats["credit_bureau_b_2__pmts_date_1107D"] == {"non_null": 2, "after": 1}
+    assert stats["credit_bureau_a_2__pmts_year_month"] == {
+        "non_null": 6, "after": 4, "lag_median": 2.0, "lag_p90": 2.0}
+    assert stats["credit_bureau_b_2__pmts_date_1107D"] == {
+        "non_null": 2, "after": 1, "lag_median": 2.0, "lag_p90": 2.0}
 
 
 def test_report_is_aggregate_only_and_stops_at_week_69(tmp_path):
@@ -111,5 +113,19 @@ def test_leakage_screen_uses_train_labels_only(tmp_path):
     assert report["train_auc"]["person_1__mainoccupationinc_384A"] == 1.0
     assert "static_0__amt_1A" not in report["train_auc"]  # only one class has a value
     late = report["default_rate_by_late_date"]["credit_bureau_b_2__pmts_date_1107D__days_max__max"]
-    assert late == {"after": {"cases": 1, "default_rate": 0.0},
-                    "not_after": {"cases": 0, "default_rate": None}}
+    assert late == {"after": {"cases": 1, "default_rate": 0.0, "rate_from_month_mix": 0.0},
+                    "not_after": {"cases": 0, "default_rate": None, "rate_from_month_mix": None}}
+
+
+def test_empty_calendar_rows_are_not_counted_as_payments(built):
+    stats = built[1]["after_decision"]
+    active, closed = (stats[f"credit_bureau_a_2__{k}_payments"] for k in ("active", "closed"))
+    assert (active["non_null"], active["after"]) == (3, 1)
+    assert (closed["non_null"], closed["after"]) == (1, 1)  # two rows carry a date but no payment
+
+
+def test_unparseable_dates_are_counted(tmp_path):
+    root = make_root(tmp_path)
+    path = root / "train" / "train_static_0_0.parquet"
+    pl.read_parquet(path).with_columns(lastdate_2D=pl.Series(["bad", None])).write_parquet(path)
+    assert features.build(root)[1]["unparsed_dates"] == {"static_0__lastdate_2D": 1}

@@ -42,7 +42,7 @@ def load_base(root):
     """Weeks above LAST_VAL_WEEK are the test window and are not loaded before Phase 4."""
     return (pl.scan_parquet(shard_paths(root, "base")[0])
             .filter(pl.col("WEEK_NUM") <= LAST_VAL_WEEK)
-            .with_columns(pl.col("date_decision").str.to_date())
+            .with_columns(pl.col("date_decision").str.to_date("%Y-%m-%d"))
             .collect())
 
 
@@ -67,7 +67,7 @@ def transform(lf):
         elif MONTH.search(name):
             continue
         elif name.endswith("D") and dtype == pl.String:
-            days = col.str.to_date(strict=False) - pl.col("decision")
+            days = col.str.to_date("%Y-%m-%d", strict=False) - pl.col("decision")
             out.append(days.dt.total_days().cast(pl.Int32).alias(name))
         elif YEAR.search(name):
             out.append((pl.col("decision").dt.year() - col).cast(pl.Float32).alias(name))
@@ -80,11 +80,20 @@ def transform(lf):
 
 def count_after(stats, key, frame, value):
     """Add up, for train weeks, how many values exist and how many postdate the decision."""
-    non_null, after = frame.filter(pl.col("WEEK_NUM") <= LAST_TRAIN_WEEK).select(
-        value.count().alias("non_null"), (value > 0).sum().alias("after")).collect().row(0)
-    seen = stats.setdefault(key, {"non_null": 0, "after": 0})
-    seen["non_null"] += non_null
-    seen["after"] += after or 0
+    values = frame.filter(pl.col("WEEK_NUM") <= LAST_TRAIN_WEEK).select(
+        value.alias("v")).collect()["v"].drop_nulls()
+    seen = stats.setdefault(key, {"non_null": 0, "lags": []})
+    seen["non_null"] += values.len()
+    seen["lags"].append(values.filter(values > 0).cast(pl.Float32))
+
+
+def summarise_after(stats):
+    out = {}
+    for key, seen in stats.items():
+        lags = pl.concat(seen["lags"])
+        out[key] = {"non_null": seen["non_null"], "after": lags.len(),
+                    "lag_median": lags.median(), "lag_p90": lags.quantile(0.9)}
+    return out
 
 
 def low_cardinality(paths, table, base):
@@ -174,7 +183,7 @@ def bureau_b_2(lf):
     return across_contracts(contracts, stats)
 
 
-def aggregate(root, table, base, after):
+def aggregate(root, table, base, after, unparsed):
     paths = shard_paths(root, table)
     modes = low_cardinality(paths, table, base) if table in DEPTH1 else set()
     parts = []
@@ -183,13 +192,25 @@ def aggregate(root, table, base, after):
         raw = scan(path, table, base)
         names = raw.collect_schema().names()
         if table == "credit_bureau_a_2":
-            for year, month in [("pmts_year_1139T", "pmts_month_158T"),
-                                ("pmts_year_507T", "pmts_month_706T")]:
+            for kind, year, month, values in [
+                    ("active", "pmts_year_1139T", "pmts_month_158T",
+                     ["pmts_dpd_1073P", "pmts_overdue_1140A"]),
+                    ("closed", "pmts_year_507T", "pmts_month_706T",
+                     ["pmts_dpd_303P", "pmts_overdue_1152A"])]:
                 if year in names and month in names:
                     ahead = ((pl.col(year) - pl.col("decision").dt.year()) * 12
                              + pl.col(month) - pl.col("decision").dt.month())
                     count_after(after, f"{table}__pmts_year_month", raw, ahead)
+                    paid = pl.any_horizontal(pl.col(c).is_not_null() for c in values if c in names)
+                    count_after(after, f"{table}__{kind}_payments", raw.filter(paid), ahead)
         lf = transform(raw)
+        dates = [c for c, t in raw.collect_schema().items() if c.endswith("D") and t == pl.String]
+        if dates:
+            counts = [frame.select(pl.col(dates).count()).collect().row(0) for frame in (raw, lf)]
+            for name, before, parsed in zip(dates, *counts):
+                if before != parsed:
+                    key = f"{table}__{name}"
+                    unparsed[key] = unparsed.get(key, 0) + before - parsed
         for name in names:
             if name.endswith("D") and name in lf.collect_schema().names():
                 count_after(after, f"{table}__{name}", lf, pl.col(name))
@@ -215,12 +236,13 @@ def aggregate(root, table, base, after):
 
 def build(root):
     base = load_base(root)
-    table, after = base, {}
+    table, after, unparsed = base, {}, {}
     coverage = base.select("case_id")
     for name in DEPTH0 + DEPTH1 + ["person_1"] + DEPTH2:
-        part = aggregate(root, name, base, after)
+        part = aggregate(root, name, base, after, unparsed)
         coverage = coverage.with_columns(pl.col("case_id").is_in(part["case_id"].implode()).alias(name))
         table = table.join(part, on="case_id", how="left")
         if table.height != base.height or table["case_id"].n_unique() != base.height:
             raise ValueError(f"{name} broke the one-row-per-case rule")
-    return table, {"after_decision": after, "coverage": coverage}
+    return table, {"after_decision": summarise_after(after), "unparsed_dates": unparsed,
+                   "coverage": coverage}

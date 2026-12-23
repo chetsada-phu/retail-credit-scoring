@@ -4,11 +4,11 @@ Portfolio project on the Kaggle competition `home-credit-credit-risk-model-stabi
 
 Phase 0, 2026-12-24. Schema facts come from a private Kaggle kernel (`kernels/phase0_probe`) that wrote column names, types and counts, and no rows or target values.
 
-## 0. Open question before Phase 1: data use
+## 0. Data use
 
 The competition rules, section 7.A, say the data may be used "only for participating in the Competition and on Kaggle.com forums". The specific rules say "Competition Use Only". The competition closed in May 2024, so a portfolio project may fall outside that wording. The rules also say publicly shared competition code should be shared on Kaggle.
 
-The project owner decides whether to go ahead, ideally after asking the host on the competition forum. No public push of this repo until then. Raw data and row-level predictions never leave Kaggle either way.
+On 2026-12-24 the project owner decided to go ahead. Nothing is pushed until the owner asks. Raw data and row-level predictions never leave Kaggle either way.
 
 ## 1. Data
 
@@ -126,7 +126,7 @@ Single-feature checks miss combinations. The model report will also state how we
 - Bins, IV, imputation values, category levels and drop rules are fitted on train. In cross-validation, anything that uses labels (IV, WoE, gain) is refitted inside each fold. The PSI and missingness screens use no labels and run once over all of train.
 - A synthetic test asserts that changing validation or test labels changes nothing fitted on train.
 
-Whether bureau data was pulled or refreshed after the decision cannot be checked from the files. That goes in the limitations.
+Update and refresh dates show that many bureau records changed after the decision date (see the [Phase 1 report](phase1_report.md)). That goes in the limitations.
 
 ## 7. Keeping and dropping features
 
@@ -177,4 +177,4 @@ Phase 4: commit and tag the frozen config, then score weeks 70 to 91 once. Both 
 
 ## 11. Limitations so far
 
-Label definition, label maturity and reject bias are unknown (section 2). The period includes the start of the pandemic. Categories are masked, which limits interpretation. Removing listed columns does not show a model is fair. Data use is an open question (section 0).
+Label definition, label maturity and reject bias are unknown (section 2). The period includes the start of the pandemic. Categories are masked, which limits interpretation. Removing listed columns does not show a model is fair. The data-use rule in section 0 still applies to anyone reusing this.

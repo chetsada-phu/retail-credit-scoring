@@ -55,6 +55,7 @@ def make_root(root):
         "pmts_dpd_1073P": [0.0, 30.0, None], "pmts_dpd_303P": [None, None, 5.0],
         "pmts_overdue_1140A": [1.0, 2.0, 3.0], "pmts_overdue_1152A": [None, None, None],
         "pmts_year_1139T": [2018.0, 2019.0, 2019.0], "pmts_month_158T": [12.0, 4.0, 2.0],
+        "pmts_year_507T": [2019.0] * 3, "pmts_month_706T": [5.0] * 3,
         "subjectroles_name_541M": ["r"] * 3},
         schema_overrides={"pmts_overdue_1152A": pl.Float64})])
     write(root, "credit_bureau_b_2", [pl.DataFrame({
