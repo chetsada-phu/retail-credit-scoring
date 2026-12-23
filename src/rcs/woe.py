@@ -63,7 +63,8 @@ def fit_bins(x, y):
         n = np.bincount(codes, minlength=len(edges) + 1)
         bad = np.bincount(codes, target, len(edges) + 1)
         keep = n > 0  # an edge at the minimum leaves an empty first bin
-        edges = edges[keep[1:]] if len(edges) else edges
+        filled = np.flatnonzero(keep)
+        edges = edges[filled[1:] - 1]  # one edge below every filled bin except the first
         n_out, bad_out, edges = merge_bins(n[keep], bad[keep], edges, min_n) if len(present) else ([], [], [])
         out = {"kind": "number", "edges": [float(e) for e in edges]}
         cells, cell_bad = n_out, bad_out

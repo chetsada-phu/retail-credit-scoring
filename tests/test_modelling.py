@@ -86,3 +86,14 @@ def test_correlation_prune_keeps_the_higher_iv():
     x = np.random.default_rng(0).normal(size=(500, 1))
     values = np.hstack([x, x * 3, np.random.default_rng(1).normal(size=(500, 1))])
     assert screens.prune_correlated(values, ["a", "b", "c"], {"a": 0.1, "b": 0.3, "c": 0.2}) == ["b", "c"]
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_woe_edges_match_bins_when_one_value_dominates(seed):
+    rng = np.random.default_rng(seed)
+    x = np.where(rng.random(4000) < 0.6, 0.0, rng.integers(1, 6, 4000).astype(float))
+    y = (rng.random(4000) < 0.05 + 0.05 * x).astype(int)  # the minimum is also a quantile edge
+    bins = woe.fit_bins(x, y)
+    assert len(bins["woe"]) == len(bins["edges"]) + 1 == len(bins["counts"])
+    assert sum(bins["counts"]) == 4000
+    np.testing.assert_array_equal(np.unique(woe.apply_bins(bins, x), return_counts=True)[1].sum(), 4000)
