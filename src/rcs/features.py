@@ -291,7 +291,7 @@ def bureau_b_2(lf):
     return across_contracts(contracts, stats)
 
 
-def aggregate(root, table, base, after, unparsed, rules):
+def aggregate(root, table, base, after, unparsed, rules, extra=None):
     paths = shard_paths(root, table)
     modes = low_cardinality(paths, table, base) if table in DEPTH1 else set()
     parts = []
@@ -306,7 +306,8 @@ def aggregate(root, table, base, after, unparsed, rules):
                     count_after(after, f"{table}__pmts_year_month", raw, ahead)
                     paid = pl.any_horizontal(pl.col(c).is_not_null() for c in values if c in names)
                     count_after(after, f"{table}__{kind}_payments", raw.filter(paid), ahead)
-        lf = transform(apply_rules(raw, table, root, base) if rules else raw)
+        ruled = apply_rules(raw, table, root, base) if rules else raw
+        lf = transform(extra(ruled) if extra else ruled)
         dates = [c for c, t in raw.collect_schema().items() if c.endswith("D") and t == pl.String]
         if dates and not rules:
             counts = [frame.select(pl.col(dates).count()).collect().row(0) for frame in (raw, lf)]

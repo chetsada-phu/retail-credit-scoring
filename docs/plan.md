@@ -197,6 +197,8 @@ Reason codes: LightGBM contributions, summed within a reason group before rankin
 
 Also checked, as a diagnostic only: whether the year and month of past maximum delinquency in `credit_bureau_a_1` fall after the decision. Nothing is retrained on the strength of it without the owner's say.
 
+Late bureau events (added after the Phase 3 run, before measuring): on validation, a maximum delinquency event in `credit_bureau_a_1` counts as late when its month is after the decision month and its value is above zero. For those contracts the maximum values and their dates are blanked, and validation is rescored with the same model. If Gini falls by more than 0.01, the owner chooses between accepting the caveat and refitting without those values. Otherwise the result is recorded and nothing changes. Events later in the decision month cannot be detected, and refreshed balances are not tested.
+
 Phase 4: commit and tag the frozen config, then score weeks 70 to 91 once. Both models are scored in that one run, with the primary declared beforehand. Report PSI for the score and the top 10 features, train against test, on train decile bins (under 0.1 stable, 0.1 to 0.25 watch, above 0.25 shifted).
 
 ## 10. How it runs

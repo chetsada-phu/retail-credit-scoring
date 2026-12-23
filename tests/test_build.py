@@ -22,7 +22,7 @@ def test_built_phase2_scripts_run_end_to_end(tmp_path):
     from synth import make_root as synthetic_root
 
     root = synthetic_root(tmp_path / "data") if (tmp_path / "data").mkdir() is None else None
-    for phase in ["phase2a", "phase2b", "phase3"]:
+    for phase in ["phase2a", "phase2b", "phase3", "phase3b"]:
         out = tmp_path / f"{phase}.json"
         if phase != "phase2a":
             subprocess.run([sys.executable, REPO / "kernels" / "build.py", phase, tmp_path / "phase2a.json"], check=True)
@@ -32,3 +32,4 @@ def test_built_phase2_scripts_run_end_to_end(tmp_path):
                        check=True, cwd=tmp_path)
     assert json.loads((tmp_path / "phase2b.json").read_text())["choice"]["primary"] in ("lgbm", "scorecard")
     assert "reasons" in json.loads((tmp_path / "phase3.json").read_text())
+    assert "gini_after" in json.loads((tmp_path / "phase3b.json").read_text())
