@@ -64,7 +64,7 @@ Inside train, tuning, early stopping and feature selection use three expanding f
 
 Validation is used only for calibration, thresholds and the choice between the two models.
 
-Test rule: kernels for Phases 1 to 3 drop `WEEK_NUM >= 70` when they load `base`. Test-window default rates are first computed in Phase 4. Phase 1 therefore reports default rate for weeks 0 to 69 only. Case counts and missingness, which need no labels, cover all weeks.
+Test rule: kernels for Phases 1 to 3 drop `WEEK_NUM >= 70` when they load `base`. Test-window default rates are first computed in Phase 4. Phase 1 therefore reports default rate and missingness for weeks 0 to 69 only. Test-window figures wait for Phase 4. (The Phase 0 probe counted cases per week for all weeks, to choose these boundaries.)
 
 ## 4. Aggregation to one row per case_id
 
@@ -81,7 +81,11 @@ Depth 0 joins directly. Depth 1 groups by `case_id`:
 | Categories | number of distinct values; most frequent value (ties broken alphabetically) if 50 or fewer levels in train |
 | All tables | record count |
 
-Depth 2 is aggregated twice: first by (`case_id`, `num_group1`), then by `case_id`. For `credit_bureau_a_2`, each contract gets max days past due, months with any delay and max overdue amount (from `pmts_dpd_1073P`, `pmts_dpd_303P`, `pmts_overdue_1140A`, `pmts_overdue_1152A`), then max, mean and sum across contracts.
+Depth 2 is aggregated twice: first by (`case_id`, `num_group1`), then by `case_id`. For `credit_bureau_a_2`, each contract gets max days past due, months with any delay and max overdue amount (from `pmts_dpd_1073P`, `pmts_dpd_303P`, `pmts_overdue_1140A`, `pmts_overdue_1152A`), then max, mean and sum across contracts. Its collateral values (`collater_valueofguarantee_1124L`, `collater_valueofguarantee_876L`) get max and sum, its collateral categories a distinct count. Subject-role columns (`subjectroles_name_541M`, `subjectroles_name_838M`) are dropped, as they describe people's relation to a contract.
+
+`applprev_2`: per previous application, record count and distinct values of `cacccardblochreas_147M` and `credacc_cards_status_52L`; then sum and max across applications. `conts_type_509L` is a contact type and is dropped.
+
+`credit_bureau_b_2`: per contract, max and sum of `pmts_dpdvalue_108P` and `pmts_pmtsoverdue_635A`, count of payments with any delay, and days from `pmts_date_1107D` to `date_decision` (min and max); then max, mean and sum across contracts.
 
 In `person_1`, `num_group1 = 0` is the applicant. Applicant values are taken from that row and never mixed with other people's.
 
@@ -107,6 +111,8 @@ Protected: gender, age, marital and family status. These columns, and close prox
 
 Proxy audit, on train only. Birth date, gender and marital status are read for this check and never used as predictors. A candidate feature is dropped if its Spearman correlation with age is 0.4 or more in absolute value, or if on its own it separates gender or the most common marital status from the rest with AUC 0.65 or more (or 0.35 or less). Bureau history length is the sort of feature this should catch.
 
+Categorical features have no order, so each level is first replaced by an out-of-fold rate within train (mean age, share of each gender, share of the common marital status), and the same thresholds apply to those values. `applprev_1.profession_152M` and `person_1.empl_industry_691L` are likely gender proxies and are kept only if they pass.
+
 Single-feature checks miss combinations. The model report will also state how well the final feature set predicts gender and age band.
 
 `riskassesment_302T` and `riskassesment_940T` look like scores from elsewhere. We cannot see their inputs, so the report flags them if used.
@@ -117,7 +123,7 @@ Single-feature checks miss combinations. The model report will also state how we
 - For each date column, report the share of values after `date_decision`. Contract end dates can be in the future; anything else must be explained or dropped.
 - Payment history (`pmts_year_*`, `pmts_month_*`, `pmts_date_1107D`) is checked for records dated after the decision.
 - Any single feature with train AUC above 0.80, or IV above 0.5, is reviewed by hand and kept only with a written reason.
-- Bins, IV, imputation values, category levels and drop rules are fitted on train. In cross-validation they are refitted inside each fold.
+- Bins, IV, imputation values, category levels and drop rules are fitted on train. In cross-validation, anything that uses labels (IV, WoE, gain) is refitted inside each fold. The PSI and missingness screens use no labels and run once over all of train.
 - A synthetic test asserts that changing validation or test labels changes nothing fitted on train.
 
 Whether bureau data was pulled or refreshed after the decision cannot be checked from the files. That goes in the limitations.
@@ -138,7 +144,14 @@ The Phase 2 report lists how many features each rule removed.
 
 ## 8. Models and metrics
 
-Baseline: WoE logistic regression scorecard. Challenger: LightGBM. LightGBM becomes the primary model only if it beats the scorecard on the stability metric on validation.
+Baseline: WoE logistic regression scorecard. Challenger: LightGBM.
+
+Choosing the primary model, fixed now:
+
+1. LightGBM must beat the scorecard on the stability metric computed on pooled out-of-fold predictions for weeks 28 to 55.
+2. On validation, the 95% interval of a paired bootstrap on the difference in overall Gini must lie above zero.
+
+Otherwise the scorecard is primary. The validation stability metric is reported but does not decide: weeks 65 to 69 are small, every week counts equally, and the slope is multiplied by 88.
 
 Reported overall and by week: AUC, Gini (2·AUC − 1), KS and PR-AUC (next to the default rate).
 
