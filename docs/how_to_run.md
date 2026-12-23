@@ -84,4 +84,4 @@ cp kernels/phase4/run.py kernels/phase4_rehearsal/run.py
 kaggle kernels push -p kernels/phase4_rehearsal
 ```
 
-The test window was scored once. `build.py` refuses to build the real Phase 4 script again while `reports/phase4.json` exists.
+The test window was evaluated once. The fairness audit later rebuilds the same frozen predictions. `build.py` refuses to build the real Phase 4 script again while `reports/phase4.json` exists.

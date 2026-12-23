@@ -12,9 +12,9 @@ Age is taken at the decision date from the dataset's birth date fields. Dates in
 
 Brackets are 95% intervals. The reference groups are female and 35-44, the largest in each dimension. Intervals are not adjusted for the number of comparisons, and with samples this large a very small gap can be statistically clear without mattering.
 
-## What stands out
+## Findings
 
-**Calibration differs far more than approval.** On test the model predicted 1.23 times the observed defaults overall. By group:
+Calibration differs far more than approval. On test the model predicted 1.23 times the observed defaults overall. By group:
 
 - Age 65 and over: 2.46 times, and 55-64: 2.32. Risk is heavily overstated.
 - Under 25: 0.44 times. Risk is understated by more than half, while the observed default rate is 6.0%, the highest of any age band.
@@ -22,11 +22,13 @@ Brackets are 95% intervals. The reference groups are female and 35-44, the large
 
 The same direction appears on validation for gender (female 1.20, male 0.79) and for under 25 (0.75) and 55-64 (1.41). Validation calibration is in sample, fitted on these same cases, so its overall ratio is 1.00 by construction.
 
-**Approval among non-defaulters** is the share of people who did not default and would have been approved. On test it runs from 96.0% (55-64) to 97.9% (45-54), and is 96.6% for women against 97.3% for men. The gaps are wider on validation: 89.3% for under 25 against 95.5% for 65 and over.
+Women were approved slightly less often than men although they defaulted less, in both windows: 96.1% against 96.8% on test (default 1.76% and 2.99%) and 91.3% against 91.7% on validation (3.79% and 5.62%). Put as declines, about 3.4% of women who did not default would have been declined on test, against 2.7% of men. The gap is small in points and this audit does not establish its cause.
 
-**The age pattern in approvals moved between windows.** On validation, approval rose steadily with age. On test, the 55-64 and 65 and over bands were approved less often than 35-54 (95.7% and 95.6% against 96.9% and 97.6%), although they defaulted less often. Under 25 was approved at 96.3%, close to the overall 96.3%, despite defaulting at 6.0%. This audit does not establish why.
+Approval among non-defaulters is the share of people who did not default and would have been approved. On test it runs from 96.0% (55-64) to 97.9% (45-54), and is 96.6% for women against 97.3% for men. The gaps are wider on validation: 89.3% for under 25 against 95.5% for 65 and over.
 
-**Ranking quality** (AUC) is lowest for under 25 (0.772) and 65 and over (0.815) and highest around 35-54.
+The age pattern in approvals moved between windows. On validation, approval rose steadily with age. On test, the 55-64 and 65 and over bands were approved less often than 35-54 (95.7% and 95.6% against 96.9% and 97.6%), although they defaulted less often. Under 25 was approved at 96.3%, close to the overall 96.3%, despite defaulting at 6.0%. This audit does not establish why.
+
+Ranking quality (AUC) is lowest for under 25 (0.772) and 65 and over (0.815) and highest around 35-54.
 
 ## Test window, weeks 70 to 91
 

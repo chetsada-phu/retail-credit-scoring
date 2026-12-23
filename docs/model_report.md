@@ -6,7 +6,7 @@ A portfolio project. Costs and profits are simulated, and this is not a producti
 
 **Data.** Kaggle `home-credit-credit-risk-model-stability`, 1.5 million cases from January 2019 to October 2020. Train is weeks 0 to 55, validation 56 to 69, test 70 to 91. Records and event dates after the decision date were removed, and age, gender, marital status and close proxies are not predictors.
 
-**Models.** A 22-feature scorecard on weight of evidence bins, and a 152-feature LightGBM. LightGBM was chosen as primary before test, by a rule written in advance. Test was scored once.
+**Models.** A 22-feature scorecard on weight of evidence bins, and a 152-feature LightGBM. LightGBM was chosen as primary before test, by a rule written in advance. Test was evaluated once; the same frozen predictions were later rebuilt for the fairness audit.
 
 ## Discrimination
 
