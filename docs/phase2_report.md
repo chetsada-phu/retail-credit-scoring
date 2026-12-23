@@ -9,7 +9,9 @@ LightGBM is the primary model under the rule fixed in the plan before any result
 1. Its out-of-fold stability metric on weeks 28 to 55 is 0.598, against 0.435 for the scorecard.
 2. On validation its Gini is higher by 0.153 (95% interval 0.146 to 0.161, 500 paired bootstrap samples).
 
-The competition metric on validation points the other way: 0.097 for LightGBM and 0.484 for the scorecard. The plan set that figure aside in advance, because the 14 validation weeks include several small ones and the metric multiplies the weekly trend by 88. LightGBM's Gini falls to 0.48 in week 66, which has 52 defaults. Whether that is noise or a real loss of stability will only be clearer on test.
+The competition metric on validation points the other way: 0.097 for LightGBM and 0.484 for the scorecard. The plan set that figure aside in advance, because the metric multiplies the weekly trend by 88 and the last validation weeks are small. Recomputed after seeing the result, on weeks 56 to 64 only (all with 300 or more defaults), it is 0.468 for LightGBM and 0.492 for the scorecard. So the small weeks explain most of the gap, but LightGBM still shows no stability advantage on the large ones. This check is descriptive and does not change the choice. Both models drop in week 66 (Gini 0.41 and 0.48, 52 defaults).
+
+The Gini gap of 0.153 may overstate what LightGBM adds, because the scorecard baseline is restricted. Its code keeps the 30 features with the highest IV and only then applies the sign and VIF rules, without refilling. It ends with 22 features and a lowest IV of 0.10, although the rule's floor is 0.02, and most of them describe late payment or rejections. The bootstrap interval does not cover this choice, or variation over time.
 
 ## Metrics
 
@@ -168,11 +170,15 @@ No protected field is a predictor, and each feature passed the proxy audit on it
 
 The LightGBM feature set gives away age band well. Removing columns does not make the model neutral on age. No comparison of outcomes across groups has been done.
 
-## Post-decision dates
+## Leakage still possible
 
-Without the 7 blanked `static_0` date columns, the out-of-fold stability metric is 0.592 for LightGBM (from 0.598) and 0.435 for the scorecard (unchanged, as it uses none of them). So a signal left by blanking is small at most.
+The post-decision rules cannot reach several of the strongest features:
 
-Precomputed totals and refreshed bureau balances are still uncorrected. Some of the model's strength may come from information recorded after the decision.
+- `static_0__avgdpdtolclosure24_3658938P`, the top feature by gain, is a total computed in advance.
+- `credit_bureau_a_1__dpdmax_139P__mean` comes from active bureau contracts, where 66% of dated records were updated after the decision.
+- `credit_bureau_a_1__dpdmaxdateyear_596T__max` has the largest scorecard coefficient and is fourth by LightGBM gain. The approved rules did not cover year and month event pairs (`dpdmaxdate*`, `overdueamountmaxdate*`). They were not checked for events after the decision, and the month columns were dropped, so the check would need them back.
+
+Without the 7 blanked `static_0` date columns, the out-of-fold stability metric is 0.592 for LightGBM (from 0.598) and unchanged for the scorecard, which uses none of them. This shows only that those columns add little. It says nothing about the delinquency values themselves. Some of the models' strength may come from information recorded after the decision.
 
 ## Limitations
 

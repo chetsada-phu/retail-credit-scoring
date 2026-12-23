@@ -19,6 +19,24 @@ The data is processed only in private Kaggle kernels:
 python3 kernels/build.py phase1
 ```
 
+Phase 2 runs in two steps. The second takes the settings frozen by the first:
+
+```bash
+python3 kernels/build.py phase2a
+```
+
+```bash
+kaggle kernels push -p kernels/phase2a
+```
+
+```bash
+python3 kernels/build.py phase2b reports/phase2a.json
+```
+
+```bash
+kaggle kernels push -p kernels/phase2b
+```
+
 ```bash
 kaggle kernels push -p kernels/phase1
 ```
