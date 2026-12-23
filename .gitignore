@@ -9,3 +9,5 @@ access_token
 .env*
 __pycache__/
 .DS_Store
+.venv/
+kernels/*/run.py

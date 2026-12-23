@@ -1,0 +1,2 @@
+polars==1.35.2  # the version on the Kaggle kernel image
+pytest==9.2.0
