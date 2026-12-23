@@ -1,0 +1,904 @@
+{
+ "config": {
+  "scorecard": {
+   "features": [
+    "static_0__avgdpdtolclosure24_3658938P",
+    "applprev_1__maxdpdtolerance_577P__mean",
+    "credit_bureau_a_1__dpdmax_139P__mean",
+    "static_0__maxdbddpdtollast12m_3658940P",
+    "static_0__avgdbddpdlast24m_3658932P",
+    "static_0__pctinstlsallpaidlate6d_3546844L",
+    "static_0__daysoverduetolerancedd_3976961L",
+    "static_0__numinstlswithdpd10_728L",
+    "credit_bureau_a_1__overdueamountmax2_14A__mean",
+    "applprev_1__status_219L__mode",
+    "credit_bureau_a_1__dpdmaxdateyear_596T__max",
+    "credit_bureau_a_1__overdueamountmax_155A__min",
+    "static_0__lastrejectreason_759M",
+    "static_0__maxdbddpdtollast6m_4187119P",
+    "static_0__avgmaxdpdlast9m_3716943P",
+    "static_0__lastst_736L",
+    "static_0__datelastinstal40dpd_247D",
+    "static_0__numrejects9m_859L",
+    "static_0__numinstpaidearly3d_3546850L",
+    "applprev_1__rejectreasonclient_4145042M__mode",
+    "static_cb_0__days120_123L",
+    "static_0__mobilephncnt_593L"
+   ],
+   "bins": {
+    "static_0__avgdpdtolclosure24_3658938P": {
+     "kind": "number",
+     "edges": [
+      1.0,
+      2.0
+     ],
+     "woe": [
+      0.48841633793783235,
+      -0.30020939941826374,
+      -1.054722178879232
+     ],
+     "counts": [
+      558382,
+      91978,
+      121980
+     ],
+     "missing_woe": 0.07996155802608997,
+     "missing_count": 375968,
+     "iv": 0.30123451630516107
+    },
+    "applprev_1__maxdpdtolerance_577P__mean": {
+     "kind": "number",
+     "edges": [
+      0.20000000298023224,
+      1.0,
+      2.3333332538604736,
+      8.5
+     ],
+     "woe": [
+      0.47412828096202564,
+      0.2922650652279635,
+      -0.10785947442278525,
+      -0.477594666890759,
+      -1.1958984479195098
+     ],
+     "counts": [
+      430579,
+      117610,
+      78798,
+      77997,
+      78925
+     ],
+     "missing_woe": 0.08829538804893129,
+     "missing_count": 364399,
+     "iv": 0.275039791775198
+    },
+    "credit_bureau_a_1__dpdmax_139P__mean": {
+     "kind": "number",
+     "edges": [
+      0.3333333432674408,
+      2.3333332538604736,
+      10.0
+     ],
+     "woe": [
+      0.4499376018456351,
+      -0.030707131351945045,
+      -0.38496038617421513,
+      -1.069874337932777
+     ],
+     "counts": [
+      646211,
+      103270,
+      92813,
+      96747
+     ],
+     "missing_woe": -0.07377895605346557,
+     "missing_count": 209267,
+     "iv": 0.27111528963034465
+    },
+    "static_0__maxdbddpdtollast12m_3658940P": {
+     "kind": "number",
+     "edges": [
+      -3.0,
+      0.0,
+      1.0,
+      5.0
+     ],
+     "woe": [
+      0.7700882124833848,
+      0.5701470962599359,
+      0.44466594227374967,
+      -0.14048275144703248,
+      -1.0723499164023629
+     ],
+     "counts": [
+      84602,
+      92358,
+      203140,
+      125124,
+      90249
+     ],
+     "missing_woe": 0.03988926989742134,
+     "missing_count": 552835,
+     "iv": 0.23558985275975944
+    },
+    "static_0__avgdbddpdlast24m_3658932P": {
+     "kind": "number",
+     "edges": [
+      -7.0,
+      -5.0,
+      -3.0,
+      -1.0,
+      2.0
+     ],
+     "woe": [
+      0.5874729112977426,
+      0.485366921533758,
+      0.28338822484644227,
+      0.13771183261184122,
+      -0.3025542080822016,
+      -1.1679950393035279
+     ],
+     "counts": [
+      243057,
+      59814,
+      75907,
+      98294,
+      116013,
+      68424
+     ],
+     "missing_woe": 0.03721326851189823,
+     "missing_count": 486799,
+     "iv": 0.22746639492289067
+    },
+    "static_0__pctinstlsallpaidlate6d_3546844L": {
+     "kind": "number",
+     "edges": [
+      0.01537999976426363,
+      0.11765000224113464,
+      0.32940998673439026
+     ],
+     "woe": [
+      0.4101519980778675,
+      0.21804122818809896,
+      -0.43094839024565684,
+      -1.0907653264425778
+     ],
+     "counts": [
+      427380,
+      155238,
+      117065,
+      77746
+     ],
+     "missing_woe": 0.08618019743395819,
+     "missing_count": 370879,
+     "iv": 0.22071878677003848
+    },
+    "static_0__daysoverduetolerancedd_3976961L": {
+     "kind": "number",
+     "edges": [
+      2.0,
+      4.0,
+      9.0,
+      20.0,
+      53.0
+     ],
+     "woe": [
+      0.5399663854722093,
+      0.20499175643307935,
+      -0.02998972546832168,
+      -0.2845596333642642,
+      -0.5205867770267448,
+      -0.9856526532017081
+     ],
+     "counts": [
+      376830,
+      78899,
+      90673,
+      80045,
+      77465,
+      79255
+     ],
+     "missing_woe": 0.09431387242384529,
+     "missing_count": 365141,
+     "iv": 0.2187825453983824
+    },
+    "static_0__numinstlswithdpd10_728L": {
+     "kind": "number",
+     "edges": [
+      1.0,
+      5.0
+     ],
+     "woe": [
+      0.35835428919807555,
+      -0.30803848422718005,
+      -0.9190158605625973
+     ],
+     "counts": [
+      570380,
+      89234,
+      120296
+     ],
+     "missing_woe": 0.088915403271152,
+     "missing_count": 368398,
+     "iv": 0.20359453362308638
+    },
+    "credit_bureau_a_1__overdueamountmax2_14A__mean": {
+     "kind": "number",
+     "edges": [
+      0.8060000538825989,
+      1615.7030944824219,
+      5171.39990234375
+     ],
+     "woe": [
+      0.46632975726676995,
+      -8.959743464291009e-05,
+      -0.4628338115430358,
+      -0.8222132651561664
+     ],
+     "counts": [
+      563662,
+      140919,
+      140915,
+      93946
+     ],
+     "missing_woe": -0.07385804675449564,
+     "missing_count": 208866,
+     "iv": 0.2026570292119447
+    },
+    "applprev_1__status_219L__mode": {
+     "kind": "category",
+     "levels": [
+      "A",
+      "D",
+      "K"
+     ],
+     "other_woe": 0.033883770197011207,
+     "woe": [
+      -0.007238172571118515,
+      -0.5124862081217926,
+      0.4878357029073229
+     ],
+     "counts": [
+      142379,
+      339733,
+      387781
+     ],
+     "missing_woe": 0.3162412637574439,
+     "missing_count": 261931,
+     "iv": 0.1835418975675794
+    },
+    "credit_bureau_a_1__dpdmaxdateyear_596T__max": {
+     "kind": "number",
+     "edges": [
+      1.0,
+      2.0
+     ],
+     "woe": [
+      -0.5627226249893249,
+      0.0239672119043703,
+      0.652225206991304
+     ],
+     "counts": [
+      219539,
+      371815,
+      347687
+     ],
+     "missing_woe": -0.07377895605346557,
+     "missing_count": 209267,
+     "iv": 0.1766650950866638
+    },
+    "credit_bureau_a_1__overdueamountmax_155A__min": {
+     "kind": "number",
+     "edges": [
+      668.5152160644561
+     ],
+     "woe": [
+      0.22055971661366963,
+      -0.9969662132204835
+     ],
+     "counts": [
+      845497,
+      93945
+     ],
+     "missing_woe": -0.07385804675449564,
+     "missing_count": 208866,
+     "iv": 0.16572501171896906
+    },
+    "static_0__lastrejectreason_759M": {
+     "kind": "category",
+     "levels": [
+      "P94_109_143",
+      "P99_56_166",
+      "a55475b1"
+     ],
+     "other_woe": -0.6965754296962771,
+     "woe": [
+      -0.3598474465701586,
+      -0.322744853571,
+      0.34254055677237827
+     ],
+     "counts": [
+      135068,
+      175729,
+      741877
+     ],
+     "missing_woe": 0.0,
+     "missing_count": null,
+     "iv": 0.15805974846015963
+    },
+    "static_0__maxdbddpdtollast6m_4187119P": {
+     "kind": "number",
+     "edges": [
+      -5.0,
+      0.0,
+      1.0
+     ],
+     "woe": [
+      0.6562827297833208,
+      0.4940677569658221,
+      0.2812852340217349,
+      -0.776920295081583
+     ],
+     "counts": [
+      67544,
+      104201,
+      148681,
+      132853
+     ],
+     "missing_woe": 0.058528124239042426,
+     "missing_count": 695029,
+     "iv": 0.14941939660520476
+    },
+    "static_0__avgmaxdpdlast9m_3716943P": {
+     "kind": "number",
+     "edges": [
+      1.0
+     ],
+     "woe": [
+      0.38623113347813803,
+      -0.8264798878109936
+     ],
+     "counts": [
+      445662,
+      113153
+     ],
+     "missing_woe": -0.007578894302451969,
+     "missing_count": 589493,
+     "iv": 0.14914649357843965
+    },
+    "static_0__lastst_736L": {
+     "kind": "category",
+     "levels": [
+      "A",
+      "D",
+      "K",
+      "T"
+     ],
+     "other_woe": -0.6439799174922682,
+     "woe": [
+      0.11340191638964663,
+      -0.508792366542777,
+      0.4321996153492129,
+      0.12568787598401562
+     ],
+     "counts": [
+      276101,
+      279388,
+      240611,
+      82310
+     ],
+     "missing_woe": 0.341384746592193,
+     "missing_count": 250974,
+     "iv": 0.1476731310209858
+    },
+    "static_0__datelastinstal40dpd_247D": {
+     "kind": "number",
+     "edges": [],
+     "woe": [
+      -0.9988283362809623
+     ],
+     "counts": [
+      84462
+     ],
+     "missing_woe": 0.13772892674260967,
+     "missing_count": 1063846,
+     "iv": 0.13603237169562982
+    },
+    "static_0__numrejects9m_859L": {
+     "kind": "number",
+     "edges": [
+      1.0,
+      2.0
+     ],
+     "woe": [
+      0.19611043148333082,
+      -0.46248007042644507,
+      -0.8592181775900992
+     ],
+     "counts": [
+      950785,
+      120255,
+      77268
+     ],
+     "missing_woe": 0.0,
+     "missing_count": null,
+     "iv": 0.1325026806587376
+    },
+    "static_0__numinstpaidearly3d_3546850L": {
+     "kind": "number",
+     "edges": [
+      2.0,
+      4.0,
+      6.0,
+      8.0,
+      11.0,
+      17.0,
+      24.0,
+      46.0
+     ],
+     "woe": [
+      -0.7071270329309558,
+      -0.3759450093250677,
+      -0.2394399454948705,
+      -0.11639505246537173,
+      0.026754260857925486,
+      0.18117568745380364,
+      0.2909773951957153,
+      0.4154732731889519,
+      0.7469627611588217
+     ],
+     "counts": [
+      97525,
+      80433,
+      69750,
+      65247,
+      75719,
+      115057,
+      82466,
+      120079,
+      81178
+     ],
+     "missing_woe": 0.09580773203298151,
+     "missing_count": 360854,
+     "iv": 0.13071275788103293
+    },
+    "applprev_1__rejectreasonclient_4145042M__mode": {
+     "kind": "category",
+     "levels": [
+      "P94_109_143",
+      "a55475b1"
+     ],
+     "other_woe": -0.8703740546354972,
+     "woe": [
+      -0.7187799477816842,
+      0.12105375387474236
+     ],
+     "counts": [
+      146976,
+      734821
+     ],
+     "missing_woe": 0.3162412637574439,
+     "missing_count": 261931,
+     "iv": 0.12687100932413867
+    },
+    "static_cb_0__days120_123L": {
+     "kind": "number",
+     "edges": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      6.0
+     ],
+     "woe": [
+      0.2918986702795987,
+      0.17515337244578244,
+      0.051690091000406814,
+      -0.1587116955960341,
+      -0.4226663340376821,
+      -0.8104889188455279
+     ],
+     "counts": [
+      369607,
+      250131,
+      156266,
+      92328,
+      90891,
+      61787
+     ],
+     "missing_woe": -0.04312793591347497,
+     "missing_count": 127298,
+     "iv": 0.10259802651700559
+    },
+    "static_0__mobilephncnt_593L": {
+     "kind": "number",
+     "edges": [
+      2.0,
+      3.0,
+      4.0
+     ],
+     "woe": [
+      0.2888342771942782,
+      -0.13312088086810198,
+      -0.35210161811640295,
+      -0.6479515486842431
+     ],
+     "counts": [
+      646034,
+      301915,
+      121271,
+      79088
+     ],
+     "missing_woe": 0.0,
+     "missing_count": null,
+     "iv": 0.1010778409162396
+    }
+   },
+   "coef": [
+    -0.12539790056082784,
+    -0.2972943429100082,
+    -0.4178393940630579,
+    -0.18605944552522075,
+    -0.03536321299876878,
+    -0.008632604186243304,
+    -0.024340188948141536,
+    -0.027691634058220657,
+    -0.12263384241612606,
+    -0.2273592395373174,
+    -0.7020720630130365,
+    -0.1853266374685558,
+    -0.06960797201719637,
+    -0.1583539219356147,
+    -0.026378444974367466,
+    -0.11575377525247642,
+    -0.08876201304708294,
+    -0.21804869157907983,
+    -0.6959464734450171,
+    -0.15552002867520187,
+    -0.6940871930402833,
+    -0.41395723372749244
+   ],
+   "intercept": -3.4185279513651614
+  },
+  "lgbm": {
+   "features": [
+    "static_0__avgdpdtolclosure24_3658938P",
+    "applprev_1__maxdpdtolerance_577P__mean",
+    "credit_bureau_a_1__dpdmax_139P__mean",
+    "static_0__pctinstlsallpaidlate1d_3546856L",
+    "static_0__maxdbddpdtollast12m_3658940P",
+    "static_0__avgdbddpdlast24m_3658932P",
+    "static_0__pctinstlsallpaidlate6d_3546844L",
+    "static_0__daysoverduetolerancedd_3976961L",
+    "static_0__pctinstlsallpaidearl3d_427L",
+    "static_0__maxdpdlast24m_143P",
+    "static_0__numinstlswithdpd10_728L",
+    "credit_bureau_a_1__overdueamountmax2_14A__mean",
+    "applprev_1__status_219L__mode",
+    "credit_bureau_a_1__dpdmaxdateyear_596T__max",
+    "static_0__lastrejectreason_759M",
+    "static_0__maxdbddpdtollast6m_4187119P",
+    "static_0__avgmaxdpdlast9m_3716943P",
+    "static_0__lastst_736L",
+    "credit_bureau_a_1__overdueamountmax2date_1142D__max",
+    "applprev_1__maxdpdtolerance_577P__min",
+    "static_0__datelastinstal40dpd_247D",
+    "static_0__numrejects9m_859L",
+    "static_0__numinstpaidearly3d_3546850L",
+    "static_0__lastcancelreason_561M",
+    "applprev_1__rejectreasonclient_4145042M__mode",
+    "static_0__lastrejectcredamount_222A",
+    "applprev_1__rejectreason_755M__nunique",
+    "static_cb_0__days120_123L",
+    "static_0__mobilephncnt_593L",
+    "static_0__datelastunpaid_3546854D",
+    "static_0__maxdbddpdlast1m_3658939P",
+    "static_0__numinstpaidearly5d_1087L",
+    "static_0__avgdbddpdlast3m_4187120P",
+    "credit_bureau_a_1__dpdmaxdateyear_596T__min",
+    "applprev_1__pmtnum_8L__mean",
+    "static_0__mindbddpdlast24m_3658935P",
+    "tax_registry__amount__sum",
+    "applprev_1__firstnonzeroinstldate_307D__max",
+    "static_cb_0__days30_165L",
+    "static_0__amtinstpaidbefduel24m_4187115A",
+    "static_0__maxdpdinstlnum_3546846P",
+    "static_cb_0__days360_512L",
+    "credit_bureau_a_1__instlamount_768A__min",
+    "static_cb_0__pmtaverage_3A",
+    "credit_bureau_a_1__totalamount_996A__mean",
+    "static_0__numcontrs3months_479L",
+    "static_0__maxdebt4_972A",
+    "applprev_1__pmtnum_8L__min",
+    "credit_bureau_a_1__credlmt_935A__min",
+    "applprev_1__inittransactioncode_279L__nunique",
+    "tax_registry__count",
+    "static_0__sellerplacecnt_915L",
+    "applprev_1__credacc_status_367L__nunique",
+    "applprev_1__firstnonzeroinstldate_307D__min",
+    "applprev_1__credtype_587L__mode",
+    "credit_bureau_a_1__totalamount_996A__min",
+    "credit_bureau_a_1__residualamount_856A__mean",
+    "credit_bureau_a_1__numberofcontrsvalue_358L__max",
+    "static_0__monthsannuity_845L",
+    "credit_bureau_a_1__dateofcredstart_739D__min",
+    "static_0__lastapplicationdate_877D",
+    "static_0__pmtnum_254L",
+    "applprev_1__credamount_590A__max",
+    "applprev_1__downpmt_134A__mean",
+    "static_0__applications30d_658L",
+    "applprev_1__annuity_853A__min",
+    "applprev_2__records__max",
+    "static_0__lastrejectcommoditycat_161M",
+    "applprev_1__mainoccupationinc_437A__max",
+    "applprev_1__isbidproduct_390L__mean",
+    "applprev_1__annuity_853A__max",
+    "static_0__cntpmts24_3658933L",
+    "applprev_1__credacc_actualbalance_314A__max",
+    "credit_bureau_a_1__outstandingamount_362A__min",
+    "credit_bureau_a_1__numberofoutstandinstls_59L__min",
+    "credit_bureau_a_1__numberofinstls_320L__mean",
+    "static_cb_0__firstquarter_103L",
+    "tax_registry__amount__min",
+    "credit_bureau_a_1__nominalrate_281L__max",
+    "static_0__disbursedcredamount_1113A",
+    "static_0__firstdatedue_489D",
+    "applprev_1__dtlastpmtallstes_3545839D__min",
+    "static_cb_0__secondquarter_766L",
+    "credit_bureau_a_1__dateofcredstart_739D__max",
+    "static_cb_0__fourthquarter_440L",
+    "credit_bureau_a_1__numberofinstls_320L__min",
+    "static_0__totalsettled_863A",
+    "credit_bureau_a_1__annualeffectiverate_63L__min",
+    "credit_bureau_a_1__annualeffectiverate_63L__mean",
+    "person_1__empl_industry_691L",
+    "applprev_1__outstandingdebt_522A__mean",
+    "person_1__count",
+    "credit_bureau_a_1__nominalrate_281L__min",
+    "static_cb_0__thirdquarter_1082L",
+    "static_0__numinstls_657L",
+    "credit_bureau_a_1__numberofoutstandinstls_59L__mean",
+    "credit_bureau_a_1__dateofcredend_289D__min",
+    "static_0__maininc_215A",
+    "credit_bureau_a_1__dateofcredend_289D__max",
+    "static_0__lastapprcredamount_781A",
+    "static_0__maxinstallast24m_3658928A",
+    "static_0__typesuite_864L",
+    "static_0__price_1097A",
+    "static_0__lastapprcommoditycat_1041M",
+    "static_0__homephncnt_628L",
+    "credit_bureau_a_1__subjectrole_93M__nunique",
+    "static_0__avgoutstandbalancel6m_4187114A",
+    "static_0__avginstallast24m_3658937A",
+    "debitcard_1__openingdate_857D__max",
+    "static_0__inittransactionamount_650A",
+    "static_0__annuity_780A",
+    "static_0__clientscnt_1022L",
+    "static_0__currdebtcredtyperange_828A",
+    "static_0__maxoutstandbalancel12m_4187113A",
+    "static_0__clientscnt_533L",
+    "static_0__disbursementtype_67L",
+    "static_0__applicationscnt_464L",
+    "static_0__clientscnt_100L",
+    "static_0__applicationscnt_1086L",
+    "static_0__numactivecredschannel_414L",
+    "credit_bureau_a_1__financialinstitution_591M__nunique",
+    "static_0__credtype_322L",
+    "static_0__clientscnt_887L",
+    "static_0__posfpd30lastmonth_3976960P",
+    "static_0__numactiverelcontr_750L",
+    "static_0__twobodfilling_608L",
+    "credit_bureau_a_1__description_351M__mode",
+    "static_0__downpmt_116A",
+    "applprev_1__byoccupationinc_3656910L__mean",
+    "static_0__applicationscnt_629L",
+    "credit_bureau_a_1__periodicityofpmts_837L__max",
+    "applprev_1__dtlastpmt_581D__max",
+    "static_0__validfrom_1069D",
+    "applprev_1__dtlastpmtallstes_3545839D__max",
+    "static_0__cardtype_51L",
+    "static_0__applicationscnt_867L",
+    "static_0__clientscnt_157L",
+    "static_0__sellerplacescnt_216L",
+    "applprev_1__byoccupationinc_3656910L__min",
+    "person_1__mainoccupationinc_384A",
+    "static_0__posfpd10lastmonth_333P",
+    "static_0__annuitynextmonth_57A",
+    "static_0__maxannuity_4075009A",
+    "static_0__clientscnt12m_3712952L",
+    "static_0__clientscnt3m_3712950L",
+    "static_0__clientscnt6m_3712949L",
+    "static_0__clientscnt_1071L",
+    "static_0__clientscnt_1130L",
+    "static_0__clientscnt_304L",
+    "static_0__clientscnt_946L",
+    "static_0__numnotactivated_1143L",
+    "static_0__numpmtchanneldd_318L"
+   ],
+   "levels": {
+    "applprev_1__status_219L__mode": [
+     "A",
+     "D",
+     "K",
+     "T"
+    ],
+    "static_0__lastrejectreason_759M": [
+     "P198_131_9",
+     "P45_84_106",
+     "P94_109_143",
+     "P99_56_166",
+     "a55475b1"
+    ],
+    "static_0__lastst_736L": [
+     "A",
+     "D",
+     "K",
+     "N",
+     "T"
+    ],
+    "static_0__lastcancelreason_561M": [
+     "P198_89_166",
+     "P85_114_140",
+     "P94_109_143",
+     "a55475b1"
+    ],
+    "applprev_1__rejectreasonclient_4145042M__mode": [
+     "P94_109_143",
+     "a55475b1"
+    ],
+    "applprev_1__credtype_587L__mode": [
+     "CAL",
+     "COL",
+     "REL"
+    ],
+    "static_0__lastrejectcommoditycat_161M": [
+     "P109_133_183",
+     "P12_6_178",
+     "P148_110_5",
+     "P159_130_59",
+     "P52_56_90",
+     "P53_45_92",
+     "a55475b1"
+    ],
+    "person_1__empl_industry_691L": [
+     "EDUCATION",
+     "GOVERNMENT",
+     "HEALTH",
+     "OTHER",
+     "TRADE"
+    ],
+    "static_0__typesuite_864L": [
+     "AL"
+    ],
+    "static_0__lastapprcommoditycat_1041M": [
+     "P100_96_175",
+     "P109_133_183",
+     "P12_6_178",
+     "P148_110_5",
+     "P159_130_59",
+     "P21_79_33",
+     "P33_29_177",
+     "P52_56_90",
+     "P53_45_92",
+     "a55475b1"
+    ],
+    "static_0__disbursementtype_67L": [
+     "DD",
+     "GBA",
+     "SBA"
+    ],
+    "static_0__credtype_322L": [
+     "CAL",
+     "COL",
+     "REL"
+    ],
+    "static_0__twobodfilling_608L": [
+     "BO",
+     "FO"
+    ],
+    "credit_bureau_a_1__description_351M__mode": [
+     "a55475b1"
+    ],
+    "static_0__cardtype_51L": [
+     "INSTANT"
+    ]
+   },
+   "params": {
+    "objective": "binary",
+    "metric": "auc",
+    "learning_rate": 0.05,
+    "min_data_in_leaf": 500,
+    "feature_fraction": 0.7,
+    "bagging_fraction": 0.8,
+    "bagging_freq": 1,
+    "lambda_l2": 5.0,
+    "seed": 2026,
+    "deterministic": true,
+    "force_row_wise": true,
+    "num_threads": 4,
+    "verbosity": -1,
+    "num_leaves": 31
+   },
+   "rounds": 480
+  },
+  "levels": {
+   "applprev_1__status_219L__mode": [
+    "A",
+    "D",
+    "K",
+    "T"
+   ],
+   "static_0__lastrejectreason_759M": [
+    "P198_131_9",
+    "P45_84_106",
+    "P94_109_143",
+    "P99_56_166",
+    "a55475b1"
+   ],
+   "static_0__lastst_736L": [
+    "A",
+    "D",
+    "K",
+    "N",
+    "T"
+   ],
+   "applprev_1__rejectreasonclient_4145042M__mode": [
+    "P94_109_143",
+    "a55475b1"
+   ]
+  },
+  "oof_stability": {
+   "scorecard": 0.435333895965733,
+   "lgbm": 0.5984623843425433
+  },
+  "train_gini": {
+   "scorecard": 0.517560651274851,
+   "lgbm": 0.7226023461605271
+  },
+  "validation_gini": {
+   "scorecard": 0.5001088359509409,
+   "lgbm": 0.6536012459955416
+  },
+  "frozen": {
+   "calibration": {
+    "slope": 0.9788216730022014,
+    "intercept": 0.21203799623478253
+   },
+   "cutoff": 0.12820512820512822,
+   "train_raw_score_quantiles": {
+    "p01": -7.111824536507895,
+    "p10": -6.036428345759492,
+    "p25": -5.251763009082627,
+    "p50": -4.265401617744503,
+    "p75": -3.2774545091134275,
+    "p90": -2.459654347996286,
+    "p99": -1.133708924833338
+   }
+  },
+  "assumptions": {
+   "revenue": 0.18,
+   "funding": 0.05,
+   "operating": 0.03,
+   "lgd": 0.6
+  },
+  "versions": {
+   "lightgbm": "4.6.0",
+   "sklearn": "1.6.1",
+   "polars": "1.35.2",
+   "numpy": "2.1.3"
+  },
+  "primary": "lgbm",
+  "top_features": [
+   "static_0__avgdpdtolclosure24_3658938P",
+   "credit_bureau_a_1__dpdmax_139P__mean",
+   "applprev_1__maxdpdtolerance_577P__mean",
+   "credit_bureau_a_1__dpdmaxdateyear_596T__max",
+   "static_0__price_1097A",
+   "static_cb_0__days120_123L",
+   "tax_registry__amount__sum",
+   "credit_bureau_a_1__dateofcredstart_739D__min",
+   "applprev_1__status_219L__mode",
+   "credit_bureau_a_1__overdueamountmax2_14A__mean"
+  ]
+ }
+}

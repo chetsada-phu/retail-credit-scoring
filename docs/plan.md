@@ -199,6 +199,14 @@ Also checked, as a diagnostic only: whether the year and month of past maximum d
 
 Late bureau events (added after the Phase 3 run, before measuring): on validation, a maximum delinquency event in `credit_bureau_a_1` counts as late when its month is after the decision month and its value is above zero. For those contracts the maximum values and their dates are blanked, and validation is rescored with the same model. If Gini falls by more than 0.01, the owner chooses between accepting the caveat and refitting without those values. Otherwise the result is recorded and nothing changes. Events later in the decision month cannot be detected, and refreshed balances are not tested.
 
+Phase 4 details, fixed before the run (approved by the owner on 2026-12-24):
+
+- Frozen in `config/frozen.json`: features, bins, coefficients, LightGBM settings, calibration, cutoff, assumptions, train score quantiles, library versions, primary model (LightGBM) and the top 10 features by gain.
+- Before any test row is scored, the run must reproduce train and validation Gini for both models within 0.0001, the train score quantiles within 0.001, and the library versions.
+- A rehearsal with the same script scores weeks 56 to 69 without loading the test window and must match the Phase 2 and 3 figures.
+- A rerun is allowed only if the kernel fails before producing any test metric, and only to fix that crash. Once a test metric has been seen, nothing changes.
+- Score PSI is reported for train against test and for validation against test, because train scores are in sample.
+
 Phase 4: commit and tag the frozen config, then score weeks 70 to 91 once. Both models are scored in that one run, with the primary declared beforehand. Report PSI for the score and the top 10 features, train against test, on train decile bins (under 0.1 stable, 0.1 to 0.25 watch, above 0.25 shifted).
 
 ## 10. How it runs

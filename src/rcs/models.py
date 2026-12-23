@@ -4,7 +4,7 @@ import numpy as np
 import polars as pl
 from sklearn.linear_model import LogisticRegression
 
-from rcs.features import LAST_TRAIN_WEEK
+from rcs.features import LAST_TRAIN_WEEK, LAST_VAL_WEEK
 from rcs.metrics import scores
 from rcs.screens import as_array, pool, prune_correlated
 from rcs.woe import apply_bins, fit_bins
@@ -118,7 +118,7 @@ def refit_frozen(table, config):
     table = pool(table.select("case_id", "WEEK_NUM", "target",
                               *dict.fromkeys(config["scorecard"]["features"] + lgbm["features"])), levels)
     train = table.filter(pl.col("WEEK_NUM") <= LAST_TRAIN_WEEK)
-    validation = table.filter(pl.col("WEEK_NUM") > LAST_TRAIN_WEEK)
+    validation = table.filter(pl.col("WEEK_NUM").is_between(LAST_TRAIN_WEEK + 1, LAST_VAL_WEEK))
     booster = train_lgbm(train, lgbm["features"], lgbm["levels"], lgbm["params"], lgbm["rounds"])
     for name, p in [("scorecard", predict_scorecard(config["scorecard"], train)),
                     ("lgbm", predict_lgbm(booster, train, lgbm["features"], lgbm["levels"]))]:

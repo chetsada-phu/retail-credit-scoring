@@ -86,10 +86,10 @@ def shard_paths(root, table):
     return paths
 
 
-def load_base(root, last_week=LAST_VAL_WEEK):
-    """Weeks above LAST_VAL_WEEK are the test window and are not loaded before Phase 4."""
+def load_base(root, last_week=LAST_VAL_WEEK, unlock_test=False):
+    """Weeks above LAST_VAL_WEEK are the test window. Only the Phase 4 run unlocks them."""
     return (pl.scan_parquet(shard_paths(root, "base")[0])
-            .filter(pl.col("WEEK_NUM") <= min(last_week, LAST_VAL_WEEK))
+            .filter(pl.col("WEEK_NUM") <= (last_week if unlock_test else min(last_week, LAST_VAL_WEEK)))
             .with_columns(pl.col("date_decision").str.to_date("%Y-%m-%d"))
             .collect())
 
@@ -338,8 +338,8 @@ def aggregate(root, table, base, after, unparsed, rules, extra=None):
     return frame.rename({c: f"{table}__{c}" for c in frame.columns if c != "case_id"})
 
 
-def build(root, rules=True, last_week=LAST_VAL_WEEK):
-    base = load_base(root, last_week)
+def build(root, rules=True, last_week=LAST_VAL_WEEK, unlock_test=False):
+    base = load_base(root, last_week, unlock_test)
     table, after, unparsed = base, {}, {}
     coverage = base.select("case_id")
     tax = [t for t, _ in TAX]
