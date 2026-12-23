@@ -134,15 +134,15 @@ For each declined case, LightGBM's contributions are summed by group, and up to 
 | Code | Wording | Main reason | Among the four, value present | Among the four, value missing |
 |---|---|---|---|---|
 | `late_payments` | Record of late or overdue payments | 66.4% | 76.9% | 2.3% |
-| `previous_applications` | Outcome of earlier applications | 7.1% | 59.0% | 0.0% |
+| `previous_applications` | Outcome of earlier applications | 7.1% | 59.0% | under 20 cases |
 | `credit_history` | Length and depth of credit history | 8.5% | 46.7% | 1.9% |
 | `current_debt` | Current debt and credit exposure | 4.1% | 40.9% | 4.6% |
 | `income_and_tax` | Income, employment sector and tax records | 1.1% | 22.0% | 17.2% |
-| `loan_terms` | Terms of this or earlier loans | 6.0% | 38.7% | 0.0% |
+| `loan_terms` | Terms of this or earlier loans | 6.0% | 38.7% | under 20 cases |
 | `recent_enquiries` | Recent applications or credit bureau enquiries | 5.9% | 33.2% | 0.3% |
-| `contact_details` | Contact details shared with other applications | 0.5% | 30.5% | 0.0% |
+| `contact_details` | Contact details shared with other applications | 0.5% | 30.5% | under 20 cases |
 | `repayment_record` | Pattern of past instalment payments | under 20 cases | 23.8% | 0.6% |
-| `application_details` | Details of how the application was made | under 20 cases | 1.1% | 0.0% |
+| `application_details` | Details of how the application was made | under 20 cases | 1.1% | under 20 cases |
 
 Main reasons with fewer than 20 cases are not published (43 cases in total).
 

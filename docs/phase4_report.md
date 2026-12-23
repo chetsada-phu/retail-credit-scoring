@@ -73,20 +73,20 @@ SC is the scorecard, LGB is LightGBM.
 
 ## Reason codes
 
-8,215 test cases were declined.
+8,215 test cases were declined. Main reasons with fewer than 20 cases are not published (23 cases in total).
 
 | Code | Main reason | Among the four, value present | Among the four, value missing |
 |---|---|---|---|
 | `late_payments` | 79.7% | 87.3% | 1.8% |
-| `previous_applications` | 6.6% | 66.9% | 0.0% |
-| `contact_details` | 0.9% | 41.8% | 0.0% |
-| `loan_terms` | 2.7% | 36.1% | 0.0% |
+| `previous_applications` | 6.6% | 66.9% | under 20 cases |
+| `contact_details` | 0.9% | 41.8% | under 20 cases |
+| `loan_terms` | 2.7% | 36.1% | under 20 cases |
 | `credit_history` | 3.7% | 35.4% | 1.8% |
-| `repayment_record` | under 20 cases | 32.1% | 0.0% |
+| `repayment_record` | under 20 cases | 32.1% | under 20 cases |
 | `current_debt` | 2.5% | 31.2% | 3.3% |
 | `recent_enquiries` | 3.0% | 22.2% | 0.6% |
 | `income_and_tax` | 0.5% | 5.4% | 32.2% |
-| `application_details` | under 20 cases | 1.1% | 0.0% |
+| `application_details` | under 20 cases | 1.1% | under 20 cases |
 
 ## PSI of the top 10 features, train against test
 

@@ -58,6 +58,18 @@ kaggle kernels push -p kernels/phase3b
 python3 kernels/build.py phase4 config/frozen.json --rehearse
 ```
 
-The rehearsal writes `kernels/phase4/run.py`. Push it under its own kernel id so it cannot be mistaken for the test run.
+The rehearsal writes `kernels/phase4/run.py`, and the metadata in that folder has the id of the real test kernel. Never push from there after a rehearsal build. Copy the script into its own folder with its own id:
+
+```bash
+mkdir -p kernels/phase4_rehearsal
+```
+
+```bash
+cp kernels/phase4/run.py kernels/phase4_rehearsal/run.py
+```
+
+```bash
+kaggle kernels push -p kernels/phase4_rehearsal
+```
 
 The test window was scored once. `build.py` refuses to build the real Phase 4 script again while `reports/phase4.json` exists.
