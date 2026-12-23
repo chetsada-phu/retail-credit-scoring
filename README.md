@@ -1,64 +1,26 @@
-# Retail credit risk scoring (portfolio project)
+# Retail credit risk scoring
 
-Default risk models on the Kaggle competition `home-credit-credit-risk-model-stability`. Costs are simulated. This is not a production system and nothing is deployed.
+Default risk models on the Kaggle competition `home-credit-credit-risk-model-stability`, built to show a full scorecard workflow: out-of-time split, leakage checks, a WoE baseline and a LightGBM challenger, calibration, approval policy and one frozen test.
 
-Done so far: [plan](docs/plan.md), [Phase 1 data report](docs/phase1_report.md), [Phase 2 model report](docs/phase2_report.md), [Phase 3 decision report](docs/phase3_report.md).
+Costs are simulated. This is not a production system and nothing is deployed.
 
-## Run
+On the test window, LightGBM reaches Gini 0.642 and the scorecard 0.571. Read the [one-page model report](docs/model_report.md).
 
-Tests use small synthetic tables and need no Kaggle data:
+## Limitations
+
+- Some features may carry information recorded after the loan decision.
+- Age band and gender can still be partly predicted from the features.
+- The calibration overstated test defaults (2.70% expected, 2.19% observed).
+- The default definition is unknown, and the data may cover only granted loans.
+- The competition rules limit data use to the competition and Kaggle forums (section 0 of the [plan](docs/plan.md)).
+
+## Tests
+
+Tests use small synthetic data and need no Kaggle access. Python 3.12:
 
 ```bash
 pip install -r requirements.txt
 pytest -q
 ```
 
-The data is processed only in private Kaggle kernels:
-
-```bash
-python3 kernels/build.py phase1
-```
-
-Phase 2 runs in two steps. The second takes the settings frozen by the first:
-
-```bash
-python3 kernels/build.py phase2a
-```
-
-```bash
-kaggle kernels push -p kernels/phase2a
-```
-
-```bash
-python3 kernels/build.py phase2b reports/phase2a.json
-```
-
-```bash
-kaggle kernels push -p kernels/phase2b
-```
-
-Phase 3 (calibration and policy):
-
-```bash
-python3 kernels/build.py phase3 reports/phase2a.json
-```
-
-```bash
-kaggle kernels push -p kernels/phase3
-```
-
-The late bureau event check:
-
-```bash
-python3 kernels/build.py phase3b reports/phase2a.json
-```
-
-```bash
-kaggle kernels push -p kernels/phase3b
-```
-
-```bash
-kaggle kernels push -p kernels/phase1
-```
-
-The competition rules limit data use to the competition and Kaggle forums. See section 0 of the plan before reusing this.
+To reproduce the results, see [how to run](docs/how_to_run.md).
