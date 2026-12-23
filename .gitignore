@@ -1,0 +1,11 @@
+# no raw data, row-level outputs or credentials in git
+data/
+kernel_output/
+*.csv
+*.parquet
+*.zip
+kaggle.json
+access_token
+.env*
+__pycache__/
+.DS_Store
