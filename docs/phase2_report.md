@@ -168,7 +168,7 @@ No protected field is a predictor, and each feature passed the proxy audit on it
 | Scorecard (22) | 0.58 | 0.68 |
 | LightGBM (152) | 0.73 | 0.81 |
 
-The LightGBM feature set gives away age band well. Removing columns does not make the model neutral on age. No comparison of outcomes across groups has been done.
+The LightGBM feature set gives away age band well. Removing columns does not make the model neutral on age. Outcomes by group were compared later, in the [fairness audit](fairness_report.md).
 
 ## Leakage still possible
 

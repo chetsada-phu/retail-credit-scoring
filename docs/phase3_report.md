@@ -180,4 +180,4 @@ The check cannot detect events later in the decision month, does not test refres
 
 ## Limitations
 
-The assumptions ignore loan size, term, recoveries over time and price differences between customers. The default definition and label maturity are unknown. Everything listed under leakage and age or gender information in the [Phase 2 report](phase2_report.md) still applies. No outcomes have been compared across age or gender groups.
+The assumptions ignore loan size, term, recoveries over time and price differences between customers. The default definition and label maturity are unknown. Everything listed under leakage and age or gender information in the [Phase 2 report](phase2_report.md) still applies. Outcomes across age and gender groups were compared later, in the [fairness audit](fairness_report.md).

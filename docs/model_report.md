@@ -32,9 +32,9 @@ Score PSI from validation to test is 0.173 for LightGBM, enough to watch (0.1 to
 ## Limitations
 
 - Bureau balances and totals computed in advance may reflect information from after the decision.
-- The features still predict age band (AUC 0.81) and gender (0.73) for LightGBM, 0.68 and 0.58 for the scorecard. Outcomes were not compared across groups.
+- The features still predict age band (AUC 0.81) and gender (0.73) for LightGBM, 0.68 and 0.58 for the scorecard. A [group audit](fairness_report.md) found calibration uneven: on test, predicted defaults were 2.5 times observed at 65 and over, 0.4 under 25, 1.6 for women and 0.8 for men.
 - The default definition and label maturity are unknown, and the data may hold only granted loans.
 - Late payments are the main reason in 80% of declines. Some other codes, such as shared contact details, an applicant could not easily explain or change.
 - The period includes the start of the pandemic. The competition rules limit use of the data.
 
-Details: [plan](plan.md), [data](phase1_report.md), [models](phase2_report.md), [decisions](phase3_report.md), [test](phase4_report.md).
+Details: [plan](plan.md), [data](phase1_report.md), [models](phase2_report.md), [decisions](phase3_report.md), [test](phase4_report.md), [fairness](fairness_report.md).

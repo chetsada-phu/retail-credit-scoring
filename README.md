@@ -4,12 +4,12 @@ Default risk models on the Kaggle competition `home-credit-credit-risk-model-sta
 
 Costs are simulated. This is not a production system and nothing is deployed.
 
-On the test window, LightGBM reaches Gini 0.642 and the scorecard 0.571. Read the [one-page model report](docs/model_report.md).
+On the test window, LightGBM reaches Gini 0.642 and the scorecard 0.571. Read the [one-page model report](docs/model_report.md) and the [fairness audit](docs/fairness_report.md).
 
 ## Limitations
 
 - Some features may carry information recorded after the loan decision.
-- Age band and gender can still be partly predicted from the features.
+- Age band and gender can still be partly predicted from the features, and calibration differs widely across both ([audit](docs/fairness_report.md)).
 - The calibration overstated test defaults (2.70% expected, 2.19% observed).
 - The default definition is unknown, and the data may cover only granted loans.
 - The competition rules limit data use to the competition and Kaggle forums (section 0 of the [plan](docs/plan.md)).

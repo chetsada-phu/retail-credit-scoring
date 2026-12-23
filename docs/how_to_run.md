@@ -58,6 +58,18 @@ kaggle kernels push -p kernels/phase3b
 python3 kernels/build.py phase4 config/frozen.json --rehearse
 ```
 
+## Fairness audit
+
+```bash
+python3 kernels/build.py phase5 config/frozen.json reports/phase3.json reports/phase4.json
+```
+
+```bash
+kaggle kernels push -p kernels/phase5
+```
+
+## Notes
+
 The rehearsal writes `kernels/phase4/run.py`, and the metadata in that folder has the id of the real test kernel. Never push from there after a rehearsal build. Copy the script into its own folder with its own id:
 
 ```bash
