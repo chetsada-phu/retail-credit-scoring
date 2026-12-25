@@ -14,6 +14,10 @@ On the test window, LightGBM reaches Gini 0.642 and the scorecard 0.571. Read th
 - The default definition is unknown, and the data may cover only granted loans.
 - The competition rules limit data use to the competition and Kaggle forums (section 0 of the [plan](docs/plan.md)).
 
+## Data
+
+This repository contains no competition data and no row-level predictions, only code and aggregate results. To reproduce, get the data from Kaggle under the competition rules.
+
 ## Tests
 
 Tests use small synthetic data and need no Kaggle access. Python 3.12:

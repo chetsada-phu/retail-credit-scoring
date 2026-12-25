@@ -8,7 +8,7 @@ Phase 0, 2026-12-24. Schema facts come from a private Kaggle kernel (`kernels/ph
 
 The competition rules, section 7.A, say the data may be used "only for participating in the Competition and on Kaggle.com forums". The specific rules say "Competition Use Only". The competition closed in May 2024, so a portfolio project may fall outside that wording. The rules also say publicly shared competition code should be shared on Kaggle.
 
-On 2026-12-24 the project owner decided to go ahead. Nothing is pushed until the owner asks. On 2026-12-24 the owner asked for a push to a private GitHub repository; making it public is not approved. Raw data and row-level predictions never leave Kaggle either way.
+On 2026-12-24 the project owner decided to go ahead. Nothing is pushed until the owner asks. On 2026-12-24 the owner asked for a push to a private GitHub repository. On 2026-12-25 the owner decided to make it public, knowing the rule risk above. Raw data and row-level predictions never leave Kaggle either way.
 
 ## 1. Data
 
