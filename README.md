@@ -4,6 +4,8 @@ Default risk models on the Kaggle competition `home-credit-credit-risk-model-sta
 
 Costs are simulated. This is not a production system and nothing is deployed.
 
+Start with the notebook: [Retail_Credit_Risk_Scoring.ipynb](Retail_Credit_Risk_Scoring.ipynb). It presents the saved aggregate results and needs no data (`pip install -r requirements-notebook.txt` to rerun it).
+
 On the test window, LightGBM reaches Gini 0.642 and the scorecard 0.571. Read the [one-page model report](docs/model_report.md) and the [fairness audit](docs/fairness_report.md).
 
 ## Limitations
