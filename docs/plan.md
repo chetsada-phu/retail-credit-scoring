@@ -231,3 +231,7 @@ Approved by the owner on 2026-12-24, after the test run. Descriptive only: no ch
 - Per group: cases, approval rate, approval rate among non-defaulters, observed default rate, predicted over observed PD, AUC, and predicted and observed rates. Wilson 95% intervals for rates; 500 bootstrap samples (seed 2026) for AUC, the PD ratio and gaps against the largest known group in each dimension.
 - A group is flagged small under 500 cases or 50 defaults. Any count under 20, including declined and default counts, is hidden with the figures that would reveal it.
 - Any later change based on these results makes a version 2, and the test window is no longer clean for it.
+
+## 13. History rewrite
+
+On 2026-12-25 the owner had the git history rewritten to change the author and committer name. File contents, commit dates and messages did not change, but every commit id did. The `phase4-frozen` tag moved from `5890d95` to `b23ce9c`, which holds the same files.
